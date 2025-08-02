@@ -1,0 +1,48 @@
+﻿@model Club_App.ViewModels.AchievementVMs.AchievementFormViewModel
+
+@{
+    ViewData["Title"] = "إضافة إنجاز";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container bg-white p-4 mt-4">
+    <h4 class="mb-4">إضافة إنجاز جديد</h4>
+    <form id="MainFrom" asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <partial name="~/Views/Dashboard/Achievement/_Form.cshtml" model="Model" />
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">حفظ</button>
+            <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#clubSelect').change(function() {
+                var clubId = $(this).val();
+                var activitySelect = $('#ActivityId');
+
+                activitySelect.empty();
+                activitySelect.append($('<option/>', { value: '', text: '-- اختر النشاط --' }));
+
+                if (!clubId) return;
+
+                $.get('/Achievement/GetActivitiesByClub', { clubId: clubId }, function(data) {
+                    $.each(data, function(index, item) {
+                        activitySelect.append($('<option/>', {
+                            value: item.activityId,
+                            text: item.activityName
+                        }));
+                    });
+                });
+            });
+
+            @if (Model.ClubId > 0)
+            {
+                    <text>$('#clubSelect').trigger('change');</text>
+            }
+        });
+    </script>
+}

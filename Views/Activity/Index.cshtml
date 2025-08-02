@@ -1,0 +1,253 @@
+﻿@model Club_App.ViewModels.ActivityVMS.ActivityIndexViewModel
+
+@{
+    ViewData["Title"] = "قائمة الأنشطة";
+    Layout = "~/Views/Admin/_DashboardLayout.cshtml";
+
+}
+
+<div class="container bg-white p-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-3">قائمة الأنشطة</h4>
+        <a asp-action="Create" class="btn btn-success mb-3">
+            <i class="fas fa-plus"></i> إضافة نشاط جديد
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-dark"><i class="fas fa-filter me-2"></i> فلترة الأنشطة حسب الخطة أو النادي</h5>
+        </div>
+        <div class="card-body bg-light">
+            <form method="get" class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <label for="SelectedPlanId" class="form-label">الخطة التشغيلية</label>
+                    <select name="SelectedPlanId" id="SelectedPlanId" class="form-select" onchange="this.form.submit()">
+                        <option value="">كل الخطط</option>
+                        @foreach (var plan in Model.Plans)
+                        {
+                            <option value="@plan.PlanId" selected="@(Model.SelectedPlanId == plan.PlanId)">
+                                @plan.AcademicYear
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="SelectedClubId" class="form-label">النادي</label>
+                    <select name="SelectedClubId" id="SelectedClubId" class="form-select" onchange="this.form.submit()">
+                        <option value="">كل الأندية</option>
+                        @foreach (var club in Model.Clubs)
+                        {
+                            <option value="@club.ClubId" selected="@(Model.SelectedClubId == club.ClubId)">
+                                @club.ClubName
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-secondary w-100 mt-4">
+                        <i class="fas fa-filter me-2"></i> تطبيق
+                    </button>
+                </div>
+
+                @if (Model.SelectedPlanId.HasValue || Model.SelectedClubId.HasValue)
+                {
+                    <div class="col-md-2">
+                        <a asp-action="Index" class="btn btn-sm btn-light">
+                            <i class="fas fa-times"></i> إعادة تعيين الفلاتر
+                        </a>
+                    </div>
+                }
+            </form>
+        </div>
+    </div>
+
+    <table class="table table-bordered text-center">
+        <thead class="table-light">
+            <tr>
+                <th>النشاط</th>
+                <th>النادي</th>
+                <th>النوع</th>
+                <th>التاريخ</th>
+                <th>الخطة التشغيلية</th>
+                <th>حالة التنفيذ</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Activities.Any())
+            {
+                foreach (var activity in Model.Activities)
+                {
+                    <tr>
+                        <td>@activity.ActivityName</td>
+                        <td>@activity.Plan?.Club?.ClubName</td>
+                        <td>@activity.ActivityType</td>
+                        <td>@activity.ActivityDate?.ToString("yyyy-MM-dd")</td>
+                        <td>@activity.Plan?.AcademicYear ?? "غير محددة"</td>
+                        <td>
+                            @switch (activity.ExcutionStatus)
+                            {
+                                case "not_started":
+                                    <span>لم يبدأ</span>
+                                    break;
+                                case "in_progress":
+                                    <span>جاري التنفيذ</span>
+                                    break;
+                                case "completed":
+                                    <span>مكتمل</span>
+                                    break;
+                                default:
+                                    <span>غير محددة</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@activity.ActivityId" class="btn btn-sm btn-primary">
+                                <i class="fas fa-edit"></i> تعديل
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@activity.ActivityId" method="post" class="delete-form" style="display:inline-block;">
+                                <button type="button" class="btn btn-sm btn-danger delete-btn">
+                                    <i class="fas fa-trash"></i> حذف
+                                </button>
+                            </form>
+                            @if (activity.ExcutionStatus == "completed")
+                            {
+                                <button class="btn btn-sm btn-info text-white" data-bs-toggle="modal" data-bs-target="#postInfoModal@(activity.ActivityId)">
+                                    <i class="fas fa-file-alt"></i> توثيق النشاط
+                                </button>
+                                <button class="btn btn-sm btn-warning text-white" data-bs-toggle="modal" data-bs-target="#evaluationModal@(activity.ActivityId)">
+                                    <i class="fas fa-star"></i> تقييم
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7">لا توجد أنشطة حالياً.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@foreach (var activity in Model.Activities.Where(a => a.ExcutionStatus == "completed"))
+{
+    <!-- Evaluation Modal -->
+    <div class="modal fade" id="evaluationModal@(activity.ActivityId)" tabindex="-1" aria-labelledby="evaluationLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <form asp-action="SaveEvaluation" asp-route-id="@activity.ActivityId" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ActivityId" value="@activity.ActivityId" />
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">تقييم النشاط</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">تاريخ التقييم</label>
+                            <input type="date" name="EvaluationDate" class="form-control" required
+                                   min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                   value="@(activity.Evaluations.FirstOrDefault()?.EvaluationDate?.ToString("yyyy-MM-dd") ?? DateTime.Today.ToString("yyyy-MM-dd"))" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">درجة التقييم</label>
+                            <input type="number" name="EvaluationScore" class="form-control" min="1" max="100" required
+                                   value="@(activity.Evaluations.FirstOrDefault()?.EvaluationScore)" />
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">مستوى التقييم</label>
+                            <select name="EvaluationLevel" class="form-select" required>
+                                <option value="">اختر مستوى التقييم</option>
+                                <option value="ممتاز" selected="@(activity.Evaluations.FirstOrDefault()?.EvaluationLevel == "ممتاز")">ممتاز</option>
+                                <option value="جيد جداً" selected="@(activity.Evaluations.FirstOrDefault()?.EvaluationLevel == "جيد جداً")">جيد جداً</option>
+                                <option value="جيد" selected="@(activity.Evaluations.FirstOrDefault()?.EvaluationLevel == "جيد")">جيد</option>
+                                <option value="مقبول" selected="@(activity.Evaluations.FirstOrDefault()?.EvaluationLevel == "مقبول")">مقبول</option>
+                                <option value="ضعيف" selected="@(activity.Evaluations.FirstOrDefault()?.EvaluationLevel == "ضعيف")">ضعيف</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">حفظ</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Post Info Modal -->
+    <div class="modal fade" id="postInfoModal@(activity.ActivityId)" tabindex="-1" aria-labelledby="postInfoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <form asp-action="SavePostInfo" asp-route-id="@activity.ActivityId" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ActivityId" value="@activity.ActivityId" />
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">معلومات ما بعد النشاط</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إلغاء"></button>
+                    </div>
+                    <div class="modal-body row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">الوصف بعد التنفيذ</label>
+                            <textarea name="PostActDescription" class="form-control" required>@activity.PostActivityInfos.FirstOrDefault()?.PostActDescription</textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">عدد الحضور</label>
+                            <input type="number" name="NumberOfAttendees" class="form-control" min="0" required
+                                   value="@activity.PostActivityInfos.FirstOrDefault()?.NumberOfAttendees" />
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">صور أو ملفات مخرجات</label>
+                            <input type="file" name="PostActImages" class="form-control" accept="image/*" />
+                            @if (activity.PostActivityInfos.FirstOrDefault()?.PostActImages != null)
+                            {
+                                <div class="mt-2">
+                                    <img src="@activity.PostActivityInfos.FirstOrDefault()?.PostActImages"
+                                         height="120px" width="120px" class="img-thumbnail" alt="صورة النشاط" />
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">حفظ</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // SweetAlert for delete confirmation
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const form = this.closest('form');
+
+                Swal.fire({
+                    title: 'هل أنت متأكد؟',
+                    text: "لن تتمكن من استعادة هذا النشاط بعد الحذف!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'نعم، احذفه!',
+                    cancelButtonText: 'إلغاء'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,156 @@
+﻿@using System.Web;
+@model IEnumerable<Club_App.ViewModels.StudentPaidWorkRequestVMs.StudentPaidWorkRequestViewModel>
+@{
+    ViewData["Title"] = "التشغيل الطلابي";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+}
+
+<!-- Include SweetAlert2 CSS and JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="container bg-white p-4 mt-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h4>التشغيل الطلابي</h4>
+        <a asp-action="Create" class="btn btn-primary">إضافة طلب</a>
+    </div>
+
+    <!-- Show success message if exists -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>اسم الطالب</th>
+                <th>الرقم الجامعي</th>
+                <th>الوصف</th>
+                <th>المبلغ</th>
+                <th>الحالة</th>
+                <th>بواسطة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var req in Model)
+            {
+                <tr>
+                    <td>@req.StudentFname @req.StudentLname</td>
+                    <td>@req.StudentId</td>
+                    <td>@(req.WorkDescription.Length > 50 ? req.WorkDescription.Substring(0, 50) + "..." : req.WorkDescription)</td>
+                    <td>@req.WorkPayAmount</td>
+                    <td>@req.Status</td>
+                    <td>
+                        @{
+                            var user = await _context.Users.FindAsync(req.UserId);
+                            @(user != null ? $"{user.UserFname} {user.UserLname}" : "-")
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@req.WorkRequestId" class="btn btn-sm btn-primary">
+                            <i class="fas fa-edit"></i> تعديل
+                        </a>
+                        <button type="button" class="btn btn-sm btn-danger delete-btn"
+                                data-id="@req.WorkRequestId"
+                                data-student-name="@req.StudentFname @req.StudentLname">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Hidden form for delete -->
+<form id="deleteForm" method="post" style="display: none;">
+    <input type="hidden" name="id" id="deleteId" />
+    @Html.AntiForgeryToken()
+</form>
+
+@inject Club_App.ApplicationDbContext.ClubDbContext _context
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Store messages in JavaScript variables to avoid encoding issues
+        var successMessage = '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Success"]?.ToString() ?? ""))';
+        var errorMessage = '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["Error"]?.ToString() ?? ""))';
+
+        // Handle delete button clicks
+        document.querySelectorAll('.delete-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const requestId = this.getAttribute('data-id');
+                const studentName = this.getAttribute('data-student-name');
+
+                Swal.fire({
+                    title: 'هل أنت متأكد؟',
+                    text: 'سيتم حذف طلب التشغيل للطالب: ' + studentName,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'نعم، احذف!',
+                    cancelButtonText: 'إلغاء',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Show loading
+                        Swal.fire({
+                            title: 'جاري الحذف...',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            showConfirmButton: false,
+                            didOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+
+                        // Set the ID and submit the form
+                        document.getElementById('deleteId').value = requestId;
+                        document.getElementById('deleteForm').action = '@Url.Action("Delete", "StudentPaidWorkRequest")/' + requestId;
+                        document.getElementById('deleteForm').submit();
+                    }
+                });
+            });
+        });
+
+        // Show success message if exists
+        if (successMessage && successMessage.trim() !== '') {
+            setTimeout(function() {
+                Swal.fire({
+                    title: 'تم بنجاح!',
+                    text: successMessage,
+                    icon: 'success',
+                    confirmButtonText: 'موافق',
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }, 100);
+        }
+
+        // Show error message if exists
+        if (errorMessage && errorMessage.trim() !== '') {
+            setTimeout(function() {
+                Swal.fire({
+                    title: 'خطأ!',
+                    text: errorMessage,
+                    icon: 'error',
+                    confirmButtonText: 'موافق'
+                });
+            }, 100);
+        }
+    });
+</script> 

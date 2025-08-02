@@ -1,0 +1,64 @@
+﻿@model Club_App.ViewModels.AchievementVMs.AchievementFormViewModel
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">النادي <span class="text-danger">*</span></label>
+        <select asp-for="ClubId" id="clubSelect" class="form-select" required>
+            <option value="">-- اختر النادي --</option>
+            @foreach (var club in Model.Clubs)
+            {
+                <option value="@club.ClubId" selected="@(club.ClubId == Model.ClubId)">@club.ClubName</option>
+            }
+        </select>
+        <span asp-validation-for="ClubId" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">النشاط <span class="text-danger">*</span></label>
+        <select asp-for="ActivityId" id="ActivityId" class="form-select" required>
+            <option value="">-- اختر النشاط --</option>
+            @foreach (var activity in Model.Activities)
+            {
+                <option value="@activity.ActivityId" selected="@(activity.ActivityId == Model.ActivityId)">@activity.ActivityName</option>
+            }
+        </select>
+        <span asp-validation-for="ActivityId" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">تاريخ الإنجاز <span class="text-danger">*</span></label>
+        <input type="date" asp-for="AchievementDate" class="form-control" required
+               value="@Model.AchievementDate.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="AchievementDate" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">اسم المنجز <span class="text-danger">*</span></label>
+        <input type="text" asp-for="AchievedBy" class="form-control" required />
+        <span asp-validation-for="AchievedBy" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-12 mb-3">
+        <label class="form-label">وصف الإنجاز <span class="text-danger">*</span></label>
+        <textarea asp-for="AchievementDescription" class="form-control" required></textarea>
+        <span asp-validation-for="AchievementDescription" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">الجائزة <span class="text-danger">*</span></label>
+        <input type="text" asp-for="Award" class="form-control" required />
+        <span asp-validation-for="Award" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">مستوى الجائزة <span class="text-danger">*</span></label>
+        <select asp-for="AwardLevel" class="form-select" required>
+            <option value="">-- اختر المستوى --</option>
+            @foreach (var level in new[] { "محلي", "إقليمي", "وطني", "دولي" })
+            {
+                <option value="@level" selected="@(level == Model.AwardLevel)">@level</option>
+            }
+        </select>
+        <span asp-validation-for="AwardLevel" class="text-danger"></span>
+    </div>
+</div>

@@ -1,0 +1,339 @@
+﻿@{
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = "التقرير الإحصائي";
+}
+
+@section Styles {
+    <style>
+        @@media print {
+            body * {
+                visibility: hidden;
+            }
+            #report-content, #report-content * {
+                visibility: visible;
+            }
+            #report-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        .chart-area, .chart-bar, .chart-pie {
+            position: relative;
+            height: 250px;
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between bg-white p-4 align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-chart-pie text-primary me-2"></i> التقرير الإحصائي
+        </h1>
+        <button onclick="printReport()" class="btn btn-primary shadow-sm">
+            <i class="fas fa-print fa-sm"></i> طباعة التقرير
+        </button>
+        <a href="@Url.Action("Index", "Reports")" class="btn btn-danger shadow-sm">
+            <i class="fas fa-arrow-left fa-sm"></i> رجوع
+        </a>
+    </div>
+    
+    <!-- Main Statistics Cards -->
+    <div id="report-content">
+        <div class="row mb-4">
+            <!-- Clubs Card -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-primary shadow h-100">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                    عدد الأندية</div>
+                                <div class="h2 mb-0 font-weight-bold text-gray-800">@Model.ClubCount</div>
+                                <div class="mt-2 mb-0 text-muted text-sm">
+                                    <span class="text-success mr-2">
+                                        <i class="fas fa-arrow-up"></i> @((int)(Model.ClubCount / (double)Model.ClubTypes.Values.Sum() * 100))%
+                                    </span>
+                                    <span>من إجمالي الأنواع</span>
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-club fa-3x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activities Card -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-success shadow h-100">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                    عدد الأنشطة</div>
+                                <div class="h2 mb-0 font-weight-bold text-gray-800">@Model.ActivityCount</div>
+                                <div class="mt-2 mb-0 text-muted text-sm">
+                                    <span class="@(Model.ActivityTrend >= 0 ? "text-success" : "text-danger") mr-2">
+                                        <i class="fas fa-arrow-@(Model.ActivityTrend >= 0 ? "up" : "down")"></i> @Math.Abs(Model.ActivityTrend)%
+                                    </span>
+                                    <span>عن الفترة السابقة</span>
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-calendar-check fa-3x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements Card -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-info shadow h-100">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                    عدد الإنجازات</div>
+                                <div class="h2 mb-0 font-weight-bold text-gray-800">@Model.AchievementCount</div>
+                                <div class="mt-2 mb-0 text-muted text-sm">
+                                    <span class="@(Model.AchievementTrend >= 0 ? "text-success" : "text-danger") mr-2">
+                                        <i class="fas fa-arrow-@(Model.AchievementTrend >= 0 ? "up" : "down")"></i> @Math.Abs(Model.AchievementTrend)%
+                                    </span>
+                                    <span>عن الفترة السابقة</span>
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-trophy fa-3x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Beneficiaries Card -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-warning shadow h-100">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                    عدد المستفيدين</div>
+                                <div class="h2 mb-0 font-weight-bold text-gray-800">@Model.TotalBeneficiaries</div>
+                                <div class="mt-2 mb-0 text-muted text-sm">
+                                    <span class="@(Model.BeneficiaryTrend >= 0 ? "text-success" : "text-danger") mr-2">
+                                        <i class="fas fa-arrow-@(Model.BeneficiaryTrend >= 0 ? "up" : "down")"></i> @Math.Abs(Model.BeneficiaryTrend)%
+                                    </span>
+                                    <span>عن الفترة السابقة</span>
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-users fa-3x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row">
+            <!-- Club Types Chart -->
+            <div class="col-xl-6 mb-4">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            <i class="fas fa-chart-pie me-1"></i> توزيع الأندية حسب النوع
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-pie pt-4 pb-2">
+                            <canvas id="clubTypesChart"></canvas>
+                        </div>
+                        <div class="mt-4 text-center small">
+                            @{
+                                var chartColors = new List<string> { "primary", "success", "info", "warning", "danger" };
+                                var index = 0;
+                            }
+                            @foreach (var type in Model.ClubTypes)
+                            {
+                                <span class="mr-3">
+                                    <i class="fas fa-circle text-@chartColors[index]"></i> @type.Key (@type.Value)
+                                </span>
+                                index = (index + 1) % chartColors.Count;
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activities Status Chart -->
+            <div class="col-xl-6 mb-4">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            <i class="fas fa-chart-bar me-1"></i> حالة الأنشطة
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-bar pt-4 pb-2">
+                            <canvas id="activitiesStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Statistics -->
+        <div class="row">
+            <!-- Top Clubs -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            <i class="fas fa-star me-1"></i> أفضل الأندية حسب الأنشطة
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                <tr>
+                                    <th>النادي</th>
+                                    <th>عدد الأنشطة</th>
+                                    <th>المستفيدين</th>
+                                    <th>الإنجازات</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var club in Model.TopClubs)
+                                {
+                                    <tr>
+                                        <td>@club.ClubName</td>
+                                        <td>@club.ActivitiesCount</td>
+                                        <td>@club.BeneficiariesSum</td>
+                                        <td>@club.AchievementsCount</td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Achievements -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">
+                            <i class="fas fa-trophy me-1"></i> أحدث الإنجازات
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            @foreach (var achievement in Model.RecentAchievements)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="mb-1">@achievement.Award</h6>
+                                        <small class="text-muted">@achievement.AchievementDate.ToString("yyyy-MM-dd")</small>
+                                    </div>
+                                    <p class="mb-1 small">@achievement.Club.ClubName</p>
+                                    <small class="text-muted">@achievement.AchievementDescription</small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Print function
+        function printReport() {
+            var printContents = document.getElementById('report-content').innerHTML;
+            var originalContents = document.body.innerHTML;
+
+            document.body.innerHTML = `
+                <div class="container mt-4">
+                    <div class="text-center mb-4">
+                        <h2>التقرير الإحصائي</h2>
+                        <p class="text-muted">تاريخ التقرير: ${new Date().toLocaleDateString()}</p>
+                    </div>
+                    ${printContents}
+                </div>
+            `;
+
+            window.print();
+            document.body.innerHTML = originalContents;
+            window.location.reload();
+        }
+
+        // Club Types Pie Chart
+        var ctx1 = document.getElementById('clubTypesChart');
+        var clubTypesChart = new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.ClubTypes.Keys)),
+                datasets: [{
+                    data: @Html.Raw(Json.Serialize(Model.ClubTypes.Values)),
+                    backgroundColor: @Html.Raw(Json.Serialize(new List<string> { "#4e73df", "#1cc88a", "#36b9cc", "#f6c23e", "#e74a3b" })),
+                    hoverBorderColor: "rgba(234, 236, 244, 1)",
+                }],
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false,
+                        position: 'right',
+                    },
+                },
+                cutout: '70%',
+            },
+        });
+
+        // Activities Status Bar Chart
+        var ctx2 = document.getElementById('activitiesStatusChart');
+        var activitiesStatusChart = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['مكتمل', 'قيد التنفيذ', 'لم يبدأ', 'ملغى'],
+                datasets: [{
+                    label: "الأنشطة",
+                    backgroundColor: "#4e73df",
+                    hoverBackgroundColor: "#2e59d9",
+                    borderColor: "#4e73df",
+                    data: @Html.Raw(Json.Serialize(Model.ActivityStatusData)),
+                }],
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            },
+        });
+    </script>
+}

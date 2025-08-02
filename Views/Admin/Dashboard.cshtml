@@ -1,0 +1,264 @@
+﻿@* Views/Admin/Dashboard.cshtml *@
+@model Club_App.ViewModels.AdminVMs.DashboardVM
+@{
+    ViewData["Title"] = "لوحة التحكم";
+    Layout = "_DashboardLayout";
+}
+
+@section css {
+<style>
+    .fc .fc-daygrid-day-number,.fc .fc-col-header-cell-cushion {
+        padding: 4px;
+        color: #333333 !important;
+        text-decoration: none !important;
+        position: relative;
+        z-index: 4;
+    }
+    .fc .fc-button-primary {
+        background-color: #0d2a5e;
+        border-color:  #0d2a5e;
+    }
+    .fc .fc-button-primary:disabled {
+        background-color: #a8adff;
+        border-color: #a8adff;
+    }
+</style>
+}
+
+<!-- Summary Cards Row -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card summary-card bg-card">
+            <div class="number">@Model.AchievementsCount</div>
+            <div class="label">الإنجازات</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card summary-card bg-card">
+            <div class="number">@Model.ScheduledActivitiesCount</div>
+            <div class="label">الأنشطة المجدولة</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card summary-card bg-card">
+            <div class="number">@Model.StudentOperationsCount</div>
+            <div class="label">التشغيل الطلابي</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-5">
+        @if(Model.BestClub != null)
+        {
+           
+            var score = Model.BestClub.Score;
+            var level = score <= 199 ? "البرونزي" :
+                        score <= 299 ? "الفضي" :
+                        score <= 399 ? "الذهبي" : "الألماسي";
+            var color = score <= 199 ? "#f0a860" :
+                        score <= 299 ? "#d3d3d3" :
+                        score <= 399 ? "#fdd835" : "#add8e6";
+            var angle = Math.Min(90, Math.Max(-90, ((score / 500) * 180) - 90));
+            
+
+            <div class="card shadow mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center bg-light">
+                    <h5 class="mb-0">أفضل نادي: @Model.BestClub.ClubName</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="club-gauge-chart-container mx-auto">
+                        <div class="club-gauge-chart-arc"></div>
+                        <div class="club-gauge-inner-circle">
+                            <div class="club-gauge-needle" style="transform: translateX(-50%) rotate(@(angle)deg);"></div>
+                            <div class="club-gauge-center"></div>
+                        </div>
+                        <div class="club-gauge-label-value club-gauge-label-0">0</div>
+                        <div class="club-gauge-label-value club-gauge-label-200">200</div>
+                        <div class="club-gauge-label-value club-gauge-label-300">300</div>
+                        <div class="club-gauge-label-value club-gauge-label-400">400</div>
+                        <div class="club-gauge-label-value club-gauge-label-500">500</div>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="text-muted mb-2">درجة التقييم</div>
+                        <h4 class="mb-1">@score</h4>
+                        <span class="badge" style="background-color: @color">@level</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>النشاطات</h5>
+            </div>
+            <div class="card-body">
+                <div id="activityDonutChart"></div>
+                <ul class="list-unstyled mt-4">
+                    @foreach(var item in Model.ActivityChartData)
+                    {
+                        <li class="mb-2">
+                            <i class="fas fa-circle me-2" style="color: @(new[] { "#8142FF", "#B1E3FF", "#95A4FC", "#103576" }[Model.ActivityChartData.IndexOf(item) % 4])"></i>
+                            @item.Percentage% @item.Label
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Left Column (Recent Activities, Performance, Activities Donut) -->
+    <div class="col-lg-7">
+        <!-- Recent Activities Card -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5> طلبات الموافقة على الأنشطة  </h5>
+                <a asp-action="Index" asp-controller="Activity" class="text-decoration-none">عرض المزيد</a>
+            </div>
+            <div class="card-body">
+                @if(Model.RecentActivities.Any())
+                {
+                    @foreach(var activity in Model.RecentActivities)
+                    {
+                        <div class="activity-item">
+                            <a asp-action="Index" asp-controller="Activity" class="btn btn-primary btn-sm rounded-pill">مراجعة</a>
+
+                            <div class="details">
+                                <div class="title fw-bold">@activity.ActivityName</div>
+                                <div class="subtitle text-muted small">
+                                    <i class="far fa-file-alt me-1"></i> @activity.ActivityType
+                                    <i class="far fa-clock ms-3 me-1"></i> @activity.ActivityDate.ToString("yyyy-MM-dd")
+                                </div>
+                            </div>
+
+                            <div class="icon-wrapper"><i class="fas fa-th"></i></div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-center text-muted">لا توجد أنشطة حديثة حالياً.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Activities Progress Card -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>نسبة إنجاز الأنشطة</h5>
+            </div>
+            <div class="card-body">
+                @foreach(var club in Model.ClubProgress)
+                {
+                    var colorClass = club.Percentage >= 75 ? "" : 
+                                   (club.Percentage >= 50 ? "green" : "orange");
+                    <div class="activity-progress-item mb-3">
+                        <span class="text-muted">@club.Percentage%</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill @colorClass" style="width: @club.Percentage%;"></div>
+                        </div>
+                        <span>@club.ClubName</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="sol-md-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>تقيمات الأنشطه </h5>
+            </div>
+            <div class="card-body">
+                <div id="dailyEvaluationsChart" dir="rtl"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>الأنشطة القادمة</h5>
+            </div>
+            <div class="card-body">
+                @if(Model.UpcomingActivities.Any())
+                {
+                    @foreach(var activity in Model.UpcomingActivities)
+                    {
+                        <div class="upcoming-activity-item">
+                            <div class="icon-box"><i class="fas fa-calendar-alt"></i></div>
+                            <div class="details">
+                                <div class="title">@activity.ActivityName</div>
+                                <div class="info">
+                                    <i class="far fa-calendar-alt me-1"></i>
+                                    @activity.ActivityDate.ToString("dd/MM/yyyy")
+                                    <i class="far fa-clock ms-3 me-1"></i> 5:30hrs
+                                </div>
+                            </div>
+                            <i class="fas fa-check-circle check-icon"></i>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-center text-muted">لا توجد أنشطة قادمة حاليًا</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Donut Chart
+            const donutChart = new ApexCharts(document.querySelector("#activityDonutChart"), {
+                series: @Json.Serialize(Model.ActivityChartData.Select(x => x.Count)),
+                chart: {
+                    type: 'donut',
+                    height: 200
+                },
+                labels: @Json.Serialize(Model.ActivityChartData.Select(x => x.Label)),
+                colors: ['#8142FF', '#B1E3FF', '#95A4FC', '#103576'],
+                legend: { show: false },
+                dataLabels: { enabled: true }
+            });
+            donutChart.render();
+
+            // Bar Chart
+            const barChart = new ApexCharts(document.querySelector("#dailyEvaluationsChart"), {
+                series: [{
+                    name: "التقييم",
+                    data: @Json.Serialize(Model.ActivityEvaluations.Select(x => x.Score))
+                }],
+                chart: {
+                    type: 'bar',
+                    height: 300,
+                    toolbar: { show: false },
+                    direction: 'rtl'
+                },
+                colors: ['#8142FF', '#B1E3FF', '#95A4FC', '#103576'],
+                plotOptions: {
+                    bar: {
+                        horizontal: false,
+                        columnWidth: '40%',
+                        endingShape: 'rounded'
+                    }
+                },
+                dataLabels: { enabled: true },
+                xaxis: {
+                    categories: @Json.Serialize(Model.ActivityEvaluations.Select(x => x.Label))
+                },
+                yaxis: {
+                    labels: { formatter: function(val) { return Math.round(val); } }
+                },
+                tooltip: {
+                    y: { formatter: function(val) { return val + " تقييم"; } }
+                }
+            });
+            barChart.render();
+        });
+    </script>
+}

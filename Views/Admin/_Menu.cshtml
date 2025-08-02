@@ -1,0 +1,75 @@
+﻿@* Views/Admin/_Menu.cshtml *@
+<ul class="nav flex-column sidebar-nav">
+    <li class="nav-item">
+        <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Dashboard" ? "active" : "")" asp-action="Dashboard" asp-controller="Admin">
+            <i class="fas fa-home"></i> الرئيسية
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a asp-action="Index" asp-controller="User" class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Users" ? "active" : "")">
+            <i class="fas fa-users"></i> إدارة المستخدمين
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Clubs" ? "active" : "")" asp-action="Index" asp-controller="Club">
+            <i class="fas fa-house"></i> إداره الأندية
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "AnnualOperationalPlan" ? "active" : "")"
+           asp-action="Index"
+           asp-controller="AnnualOperationalPlan">
+            <i class="fas fa-chart-line"></i> الخطة التشغيلية
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Activities" ? "active" : "")" asp-action="Index" asp-controller="Activity">
+            <i class="fas fa-bullhorn"></i> الأنشطة
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a asp-action="Index" asp-controller="Achievement" class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Achievements" ? "active" : "")">
+            <i class="fas fa-trophy"></i>
+            <span>الإنجازات</span>
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a asp-action="Index" asp-controller="Announcement" class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Announcements" ? "active" : "")">
+            <i class="fas fa-ad"></i>
+            <span>الإعلانات</span>
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "StudentPaidWorkRequests" ? "active" : "")" asp-action="Index" asp-controller="StudentPaidWorkRequest">
+            <i class="fas fa-briefcase"></i> التشغيل الطلابي
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Calendar" ? "active" : "")" asp-action="Calendar" asp-controller="Admin">
+            <i class="fas fa-calendar-alt"></i> التقويم
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Report" ? "active" : "")" asp-action="Report" asp-controller="Admin">
+            <i class="fas fa-chart-line me-2"></i> التقرير العام
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <form asp-action="Logout" asp-controller="Auth" method="POST" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="nav-link btn btn-link text-start text-danger">
+                <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+            </button>
+        </form>
+    </li>
+</ul>

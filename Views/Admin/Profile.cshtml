@@ -1,0 +1,89 @@
+﻿@* Views/Admin/Profile.cshtml *@
+@model Club_App.ViewModels.AdminVMs.ProfileVM
+@{
+    ViewData["Title"] = "الملف الشخصي";
+    Layout = "_DashboardLayout";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>تحديث الملف الشخصي</h2>
+        </div>
+    </div>
+    <div class="row">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+        <form method="post">
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.UserId)
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>الاسم الأول *</label>
+                        @Html.TextBoxFor(m => m.UserFname, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.UserFname, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label>الاسم الأخير *</label>
+                    @Html.TextBoxFor(m => m.UserLname, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.UserLname, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>رقم الجوال *</label>
+                        @Html.TextBoxFor(m => m.UserPhoneNumber, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.UserPhoneNumber, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label>البريد الإلكتروني *</label>
+                    @Html.TextBoxFor(m => m.UserEmail, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.UserEmail, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>كلمة المرور الجديدة (اختياري)</label>
+                        <!-- Remove data-val attributes to disable client-side validation -->
+                        <input type="password" name="Password" id="Password" class="form-control" value="" />
+                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label>تأكيد كلمة المرور</label>
+                    <!-- Remove data-val attributes to disable client-side validation -->
+                    <input type="password" name="ConfirmPassword" id="ConfirmPassword" class="form-control" value="" />
+                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">تحديث</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Remove any existing validation rules for password fields
+            $('#Password').rules('remove');
+            $('#ConfirmPassword').rules('remove');
+
+            // Remove data-val attributes that trigger client-side validation
+            $('#Password').removeAttr('data-val').removeAttr('data-val-required').removeAttr('data-val-minlength').removeAttr('data-val-minlength-min');
+            $('#ConfirmPassword').removeAttr('data-val').removeAttr('data-val-required').removeAttr('data-val-equalto').removeAttr('data-val-equalto-other');
+        });
+    </script>
+}

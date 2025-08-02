@@ -1,0 +1,22 @@
+﻿@model Club_App.ViewModels.AnnualOperationalPlanVMs.AnnualOperationalPlanViewModel
+@{
+    ViewData["Title"] = "تعديل الخطة التشغيلية";
+    Layout = "~/Views/Admin/_DashboardLayout.cshtml";
+
+}
+<div class="container bg-white p-4 mt-4">
+    <h4 class="mb-3">تعديل الخطة التشغيلية</h4>
+    <form asp-action="Edit" asp-controller="AnnualOperationalPlan" asp-route-id="@Model.PlanId" method="post">
+        <input type="hidden" asp-for="PlanId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <partial name="_Form" model="Model" />
+        <button type="submit" class="btn btn-primary mt-3">
+            <i class="fas fa-save"></i> تحديث
+        </button>
+    </form>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

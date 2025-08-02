@@ -1,0 +1,155 @@
+﻿@model IEnumerable<Club_App.ViewModels.AnnouncementVMs.AnnouncementViewModel>
+
+@{
+    ViewData["Title"] = "قائمة الإعلانات";
+    Layout = "../_DashboardLayout.cshtml";
+}
+
+<div class="container bg-white p-4 mt-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h4>قائمة الإعلانات</h4>
+        <a asp-controller="Announcement" asp-action="Create" asp-area="Admin" class="btn btn-success">إضافة إعلان</a>
+    </div>
+
+    <!-- Display success message if exists -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <table class="table table-bordered text-center">
+        <thead class="table-light">
+            <tr>
+                <th>العنوان</th>
+                <th>الوصف</th>
+                <th>تاريخ النشر</th>
+                <th>الناشر</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.AnnTitle</td>
+                    <td>@(item.AnnDescription.Length > 20 ? item.AnnDescription.Substring(0, 20) + "..." : item.AnnDescription)</td>
+                    <td>@item.AnnDatePosted.ToString("yyyy-MM-dd")</td>
+                    <td>@item.UserName</td>
+                    <td>
+                        <a asp-controller="Announcement" asp-action="Edit" asp-area="Admin" asp-route-id="@item.AnnId" class="btn btn-sm btn-primary">
+                            <i class="fas fa-edit"></i> تعديل
+                        </a>
+
+                        <!-- Delete form with SweetAlert -->
+                        <form asp-controller="Announcement" asp-action="Delete" asp-area="Admin" asp-route-id="@item.AnnId" method="POST" class="d-inline delete-form">
+                            @Html.AntiForgeryToken()
+                            <button type="button" class="btn btn-sm btn-danger delete-btn" data-title="@item.AnnTitle">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center mt-4">
+            <p class="text-muted">لا توجد إعلانات</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <!-- Include SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // SweetAlert for delete confirmation
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteButtons = document.querySelectorAll('.delete-btn');
+
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    const form = this.closest('.delete-form');
+                    const title = this.getAttribute('data-title');
+
+                    Swal.fire({
+                        title: 'تأكيد الحذف',
+                        html: `هل أنت متأكد من حذف الإعلان "<strong>${title}</strong>"؟`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'نعم، احذف',
+                        cancelButtonText: 'إلغاء',
+                        reverseButtons: true,
+                        customClass: {
+                            popup: 'rtl-popup'
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Show loading
+                            Swal.fire({
+                                title: 'جاري الحذف...',
+                                allowOutsideClick: false,
+                                showConfirmButton: false,
+                                customClass: {
+                                    popup: 'rtl-popup'
+                                },
+                                didOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+
+                            // Submit the form
+                            form.submit();
+                        }
+                    });
+                });
+            });
+        });
+
+        // Show success message with SweetAlert if TempData exists
+        @if (TempData["SuccessMessage"] != null)
+        {
+                <text>
+                setTimeout(function() {
+                    Swal.fire({
+                        title: 'تم بنجاح!',
+                        html: '@Html.Raw(TempData["SuccessMessage"])',
+                        icon: 'success',
+                        timer: 3000,
+                        showConfirmButton: false,
+                        customClass: {
+                            popup: 'rtl-popup'
+                        }
+                    });
+                }, 100);
+                </text>
+        }
+    </script>
+
+    <style>
+        /* RTL styling for SweetAlert */
+        .rtl-popup {
+            direction: rtl !important;
+            text-align: right !important;
+        }
+
+            .rtl-popup .swal2-title,
+            .rtl-popup .swal2-content {
+                text-align: center !important;
+            }
+
+            .rtl-popup .swal2-actions {
+                flex-direction: row-reverse !important;
+            }
+    </style>
+}

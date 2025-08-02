@@ -1,0 +1,35 @@
+﻿@model List<Club_App.Models.Evaluation>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">لا توجد تقييمات مرتبطة بهذا النادي.</div>
+}
+else
+{
+    // Calculate average score with proper decimal handling
+    var averageScore = Model.Average(e => e.EvaluationScore ?? 0m);
+
+    // Convert to double for Math.Round or use decimal.Round
+    var roundedScore = decimal.Round(averageScore, 2);
+
+    // Determine level and color
+    var level = averageScore >= 400 ? "الألماسي" :
+                averageScore >= 300 ? "الذهـبي" :
+                averageScore >= 200 ? "الفضـي" : "البـرونزي";
+    var color = averageScore >= 400 ? "#b2d7f4" :
+                averageScore >= 300 ? "#f9d200" :
+                averageScore >= 200 ? "#adb5bd" : "#cd8032";
+
+    var latestEvaluation = Model.OrderByDescending(e => e.EvaluationDate).First();
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h6 class="fw-bold mb-2">التاريخ : @latestEvaluation.EvaluationDate?.ToString("yyyy-MM-dd")</h6>
+            <h6 class="fw-bold mb-2">متوسط التقييمات: @roundedScore</h6>
+            <p class="mb-0">
+                <strong>المستوى:</strong>
+                <span class="badge" style="background-color: @color; width: 100px;">@level</span>
+            </p>
+        </div>
+    </div>
+}

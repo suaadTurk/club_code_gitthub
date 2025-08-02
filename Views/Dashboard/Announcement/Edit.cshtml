@@ -1,0 +1,47 @@
+﻿@model Club_App.ViewModels.AnnouncementVMs.AnnouncementViewModel
+@{
+    ViewData["Title"] = "تعديل الإعلان";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+}
+<div class="container bg-white p-4 mt-4">
+    <h4 class="mb-3">تعديل الإعلان</h4>
+
+    <!-- Display validation summary -->
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <!-- Fixed form action to use full route -->
+    <form asp-controller="Announcement" asp-action="Edit" asp-area="Admin" asp-route-id="@Model.AnnId" method="POST">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="AnnId" />
+
+        <div class="mb-3">
+            <label asp-for="AnnTitle" class="form-label">العنوان *</label>
+            <input type="text" asp-for="AnnTitle" class="form-control">
+            <span asp-validation-for="AnnTitle" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="AnnDescription" class="form-label">الوصف *</label>
+            <textarea asp-for="AnnDescription" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="AnnDescription" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="AnnDatePosted" class="form-label">تاريخ النشر *</label>
+            <input type="date" asp-for="AnnDatePosted" class="form-control"
+                   min="@DateTime.Today.ToString("yyyy-MM-dd")">
+            <span asp-validation-for="AnnDatePosted" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <button type="submit" class="btn btn-primary">تحديث</button>
+            <a asp-controller="Announcement" asp-action="Index" asp-area="Admin" class="btn btn-secondary">إلغاء</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

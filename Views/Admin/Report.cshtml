@@ -1,0 +1,130 @@
+﻿@* Views/Admin/Report.cshtml *@
+@model Club_App.ViewModels.AdminVMs.ReportVM
+@{
+    ViewData["Title"] = "تقرير الأداء العام";
+    Layout = "_DashboardLayout";
+}
+
+<div class="container-fluid bg-white p-5">
+    <div class="page-header mb-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1 class="page-header-title">📊 تقرير الأداء العام</h1>
+                <p class="mb-0">نظرة عامة على أداء الأندية والأنشطة</p>
+            </div>
+            <div class="col-auto">
+                <span class="badge bg-primary-soft">آخر تحديث: @DateTime.Now.ToString("dd/MM/yyyy")</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card card-hover border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-muted mb-2">إجمالي الأنشطة</h6>
+                            <h2 class="mb-0">@Model.TotalActivities</h2>
+                        </div>
+                        <div class="bg-primary-soft rounded p-3">
+                            <i class="fas fa-tasks fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-hover border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-muted mb-2">الأنشطة المنجزة</h6>
+                            <h2 class="mb-0">@Model.CompletedActivities</h2>
+                        </div>
+                        <div class="bg-success-soft rounded p-3">
+                            <i class="fas fa-check-circle fa-2x text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-hover border-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-muted mb-2">نسبة الإنجاز</h6>
+                            <h2 class="mb-0">@Model.CompletionRate%</h2>
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar bg-info progress-bar-striped progress-bar-animated"
+                                     role="progressbar"
+                                     style="width: @Model.CompletionRate%;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-info-soft rounded p-3">
+                            <i class="fas fa-chart-line fa-2x text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Top Clubs -->
+        <div class="col-lg-12 mb-4">
+            <div class="card h-100">
+                <div class="card-header p-3 text-dark">
+                    <h5 class="mb-0">🏆 أفضل الأندية حسب التقييم</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="60px">#</th>
+                                    <th>اسم النادي</th>
+                                    <th>معدل التقييم</th>
+                                    <th>التقدم</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.TopClubs.Any())
+                                {
+                                    @for (int i = 0; i < Model.TopClubs.Count; i++)
+                                    {
+                                        var club = Model.TopClubs[i];
+                                        <tr>
+                                            <td>@(i + 1)</td>
+                                            <td>@club.ClubName</td>
+                                            <td>@club.AverageScore.ToString("N1")</td>
+                                            <td>
+                                                <div class="progress" style="height: 6px;">
+                                                    <div class="progress-bar bg-success"
+                                                         role="progressbar"
+                                                         style="width: @((club.AverageScore / 5) * 100)%;">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center">لا توجد بيانات متاحة</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,31 @@
+﻿@model List<Club_App.Models.Achievement>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">لا توجد إنجازات مسجلة لهذا النادي حالياً.</div>
+}
+else
+{
+    foreach (var achievement in Model)
+    {
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h5 class="fw-bold mb-2">
+                    🏆 @achievement.Award
+                    @if (!string.IsNullOrEmpty(achievement.AwardLevel))
+                    {
+                        <span class="badge bg-secondary ms-2">@achievement.AwardLevel</span>
+                    }
+                </h5>
+
+                <p class="mb-1"><strong>الوصف:</strong> @achievement.AchievementDescription</p>
+                <p class="mb-1"><strong>أنجزه:</strong> @achievement.AchievedBy</p>
+                <p class="mb-1"><strong>التاريخ:</strong> @achievement.AchievementDate?.ToString("yyyy-MM-dd")</p>
+                @if (achievement.Activity != null)
+                {
+                    <p class="mb-0"><strong>النشاط المرتبط:</strong> @achievement.Activity.ActivityName</p>
+                }
+            </div>
+        </div>
+    }
+}

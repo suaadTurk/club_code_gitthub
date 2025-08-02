@@ -1,0 +1,111 @@
+﻿@model IEnumerable<Club_App.ViewModels.AnnualOperationalPlanVMs.AnnualOperationalPlanViewModel>
+@{
+    ViewData["Title"] = "الخطة التشغيلية";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+
+}
+
+<!-- Add SweetAlert CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.4/dist/sweetalert2.min.css">
+
+<div class="container bg-white p-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-3">الخطة التشغيلية</h4>
+        <a asp-action="Create" class="btn btn-success mb-3">
+            <i class="fas fa-plus"></i> إضافة خطة جديدة
+        </a>
+    </div>
+
+    <table class="table table-bordered text-center">
+        <thead class="table-light">
+            <tr>
+                <th>العام الأكاديمي</th>
+                <th>تاريخ التقديم</th>
+                <th>النادي</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                foreach (var plan in Model)
+                {
+                    <tr>
+                        <td>@plan.AcademicYear</td>
+                        <td>@plan.DateSubmitted.ToShortDateString()</td>
+                        <td>@plan.ClubName</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@plan.PlanId" class="btn btn-sm btn-primary me-2">
+                                <i class="fas fa-edit"></i> تعديل
+                            </a>
+                            <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete(@plan.PlanId)">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                            <!-- Hidden form for deletion -->
+                            <form id="deleteForm_@plan.PlanId" asp-action="Delete" asp-controller="AnnualOperationalPlan" asp-route-id="@plan.PlanId" method="post" style="display: none;">
+                                <input type="hidden" name="id" value="@plan.PlanId" />
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="4">لا توجد خطط تشغيلية حالياً.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <!-- SweetAlert JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.4/dist/sweetalert2.all.min.js"></script>
+
+    <script>
+        function confirmDelete(planId) {
+            Swal.fire({
+                title: 'تأكيد الحذف',
+                html: 'هل أنت متأكد من رغبتك في حذف هذه الخطة؟<br>لن تتمكن من التراجع عن هذا الإجراء!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'نعم، احذف',
+                cancelButtonText: 'إلغاء',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Show loading
+                    Swal.fire({
+                        title: 'جارٍ الحذف...',
+                        allowEscapeKey: false,
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    // Submit the form
+                    document.getElementById('deleteForm_' + planId).submit();
+                }
+            });
+        }
+
+        // Show success message after operations
+        @if (TempData["SuccessMessage"] != null)
+        {
+                <text>
+                document.addEventListener('DOMContentLoaded', function() {
+                    Swal.fire({
+                        title: 'تم بنجاح!',
+                        html: '@Html.Raw(TempData["SuccessMessage"])',
+                        icon: 'success',
+                        confirmButtonText: 'حسناً',
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+                });
+                </text>
+        }
+    </script>
+}

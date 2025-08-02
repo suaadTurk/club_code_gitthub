@@ -1,0 +1,278 @@
+﻿@model Club_App.ViewModels.WebsiteVMs.WebsiteHomeViewModel
+@using Microsoft.AspNetCore.Authentication
+@using System.Security.Claims
+@{
+    Layout = null;
+    var isAuthenticated = User.Identity.IsAuthenticated;
+    var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
+    var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نادى الطلاب</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="~/css/all.min.css">
+    <link rel="stylesheet" href="~/css/website.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glider-js@1/glider.min.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-herp">
+        <div class="container-fluid">
+            <a class="navbar-brand ms-auto" href="#">
+                <img style="height: 100px !important;" src="~/images/logo_web.png" alt="Royal Commission for Jubail & Yanbu Logo" class="img-fluid">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div style="align-content: flex-end; flex-wrap: wrap;flex-direction: column;" class="collapse navbar-collapse just-content-end align-center" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    @if (isAuthenticated)
+                    {
+                        @if (userRole == "admin" || userRole == "deputy_dean")
+                        {
+                            <li class="nav-item ml-2 mr-2"><a class="btn btn-primary" asp-controller="Admin" asp-action="Dashboard">لوحة التحكم</a></li>
+                        }
+                        @if (userRole == "head_of_student_services")
+                        {
+                            <li class="nav-item ml-2 mr-2"><a class="btn btn-primary" asp-controller="Admin" asp-action="Clubs">لوحة التحكم</a></li>
+                        }
+                        @if (userRole == "club_supervisor")
+                        {
+                            <!-- You'll need to get the club ID from the user's claims or database -->
+                            <li class="nav-item ml-2 mr-2"><a class="btn btn-primary" asp-controller="Admin" asp-action="ShowClub" asp-route-id="[CLUB_ID]">لوحة التحكم</a></li>
+                        }
+
+                        <li class="nav-item">
+                            <form class="d-flex ms-3" method="post" asp-controller="Auth" asp-action="Logout">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="fa fa-sign-out"></i> تسجيل الخروج
+                                </button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-primary text-white" asp-controller="Auth" asp-action="Login">تسجيل الدخول <i class="fas fa-arrow-left me-2"></i></a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Rest of your view remains the same as in the previous conversion -->
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-overlay"></div>
+        <div style="text-align: center;align-items:anchor-center !important;" class="container hero-content">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                </div>
+                <div class="col-md-12">
+                    <h1 class="display-3  mt-5 pt-5 text-main"> نظام إدارة أندية النشاط الطلابي</h1>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title text-dark">أحدث الأنشطة</h2>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                @if (Model.LatestActivities != null && Model.LatestActivities.Any())
+                {
+                    @foreach (var activity in Model.LatestActivities)
+                    {
+                        <div class="col">
+                            <div class="card h-100">
+                                <img style="height: 200px; object-fit: cover;background: #b895ff;" src="@activity.ActivityImage" class="card-img-top" alt="صورة النشاط">
+                                <div class="card-body">
+                                    <h5 class="card-title">@activity.ActivityName</h5>
+                                    <p class="card-text text-muted">
+                                        <i class="far fa-calendar-alt ms-2"></i>
+                                        @activity.ActivityDate?.ToString("yyyy-MM-dd")
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12">
+                        <p class="text-muted text-center">لا توجد أنشطة حالياً</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- Latest Announcements Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title text-dark mb-0">أحدث الإعلانات</h2>
+            </div>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                @if (Model.Announcements != null && Model.Announcements.Any())
+                {
+                    @foreach (var announcement in Model.Announcements)
+                    {
+                        <div class="col">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">@announcement.AnnTitle.Substring(0, Math.Min(announcement.AnnTitle.Length, 50))</h5>
+                                    <p class="card-text text-muted mb-2">
+                                        <i class="far fa-calendar-alt ms-2"></i>
+                                        @announcement.AnnDatePosted?.ToString("yyyy-MM-dd")
+                                    </p>
+                                    <p class="card-text">@(announcement.AnnDescription != null ? announcement.AnnDescription.Substring(0, Math.Min(announcement.AnnDescription.Length, 80)) : "")</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title text-dark mb-4">ابرز الإنجازات</h2>
+            </div>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="glider-contain">
+                    <div class="glider">
+                        @foreach (var item in Model.Achievements)
+                        {
+                            <div class="card mx-2" style="min-width: 250px;">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        @(item.Achievement.AchievementDescription?.Substring(0, Math.Min(item.Achievement.AchievementDescription?.Length ?? 0, 60)) ?? "")
+                                    </h5>
+                                    <p class="text-muted mb-1">
+                                        <i class="far fa-calendar-alt ms-2"></i>
+                                        @(item.Achievement.AchievementDate?.ToString("yyyy-MM-dd") ?? "N/A")
+                                    </p>
+                                    <p class="mb-1"><strong>النادي:</strong> @(item.ClubName ?? "N/A")</p>
+                                    @if (!string.IsNullOrEmpty(item.Achievement.Award))
+                                    {
+                                        <p class="mb-1"><strong>الجائزة:</strong> @item.Achievement.Award</p>
+                                    }
+                                    @if (!string.IsNullOrEmpty(item.Achievement.AwardLevel))
+                                    {
+                                        <span class="badge bg-primary">@item.Achievement.AwardLevel</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (Model.Achievements == null || !Model.Achievements.Any())
+                        {
+                            <p class="text-muted text-center">لا توجد إنجازات لعرضها</p>
+                        }
+                    </div>
+
+                    <!-- Navigation arrows -->
+                    <button aria-label="السابق" class="glider-prev">«</button>
+                    <button aria-label="التالي" class="glider-next">»</button>
+
+                    <!-- Dots -->
+                    <div role="tablist" class="dots"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section style="background-color: #8042FF;" class="py-2 mt-5">
+        <div class="container">
+            <div class="row row-cols-1 row-cols-md-5 g-4 text-white">
+                <div class="col-md-4">
+                    <div class="stats-card">
+                        <p>الأنشطة</p>
+                        <h3>@Model.Stats.Activities</h3>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="stats-card">
+                        <p>المستفيدين </p>
+                        <h3>@Model.Stats.Students</h3>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stats-card">
+                        <p> الانجازات</p>
+                        <h3>@Model.Stats.Ach</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-white footer1 mt-auto mt-5 pt-2">
+        <div class="d-flex justify-content-between">
+            <div class=" d-flex justify-content-start align-items-start p-4">
+                <div class="footer-contact text-end">
+                    <h6 class="fw-bold mb-2">تواصل معنا</h6>
+                    <p class="mb-1"><i class="fas fa-phone-alt ms-2"></i> 0131042000</p>
+                    <p class="mb-0"><i class="fas fa-envelope ms-2"></i> ir@jic.edu.sa</p>
+                </div>
+            </div>
+
+            <div class="">
+                <div class="footer-image-wrapper">
+                    <img height="120px" src="~/images/footer.png" alt="Footer Image">
+                </div>
+            </div>
+        </div>
+        <div class="text-right container small text-muted py-2 border-top">
+            صناعه وحياة
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="~/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/glider-js@1/glider.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new Glider(document.querySelector('.glider'), {
+                slidesToShow: 1.5,
+                slidesToScroll: 1,
+                draggable: true,
+                dots: '.dots',
+                arrows: {
+                    prev: '.glider-prev',
+                    next: '.glider-next'
+                },
+                responsive: [
+                    {
+                        breakpoint: 768,
+                        settings: {
+                            slidesToShow: 2.5
+                        }
+                    },
+                    {
+                        breakpoint: 992,
+                        settings: {
+                            slidesToShow: 3.5
+                        }
+                    }
+                ]
+            });
+        });
+    </script>
+
+</body>
+</html>

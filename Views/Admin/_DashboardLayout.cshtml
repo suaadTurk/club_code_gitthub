@@ -1,0 +1,85 @@
+﻿@* Views/Admin/_DashboardLayout.cshtml *@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم النادى - @ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="~/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="~/css/jquery.dataTables.min.css" rel="stylesheet">
+    <link href="~/css/dashboard.css" rel="stylesheet">
+    @RenderSection("css", required: false)
+</head>
+<body>
+    <div class="top-header-bar">
+        <div class="d-flex align-items-center">
+            <img src="~/images/logo_.PNG" alt="Royal Commission Logo">
+        </div>
+    </div>
+    <div class="container-fluid main-wrapper d-flex flex-column flex-lg-row">
+        <div class="main-wrapper">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                @{
+                    var user = ViewBag.CurrentUser as User;
+                    var fullName = $"{user?.UserFname} {user?.UserLname}" ?? "مستخدم";
+                    var roleName = "admin"; // Get actual role name
+                    var initials = string.Concat(user?.UserFname?.FirstOrDefault(), user?.UserLname?.FirstOrDefault());
+                }
+                <div class="profile-section">
+                    <div class="profile-pic">
+                        <img src="https://placehold.co/80x80/cccccc/000000?text=@initials" alt="User Profile Picture">
+                    </div>
+                    <h5>@roleName</h5>
+                    <p class="text-muted">@fullName</p>
+
+                    <a style="color: #373c58 !important;border: none;" asp-action="Profile" asp-controller="Admin" class="btn rounded-1 btn-outline-primary d-inline-flex align-items-center">
+                        <i class="fas fa-user-edit me-1"></i>
+                    </a>
+                </div>
+                <partial name="~/Views/Admin/_Menu.cshtml" />
+            </div>
+            <div class="main-content">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+    <footer class="bg-white mt-auto">
+        <div class="d-flex justify-content-between">
+            <div class="d-flex justify-content-start align-items-start p-4">
+                <div class="footer-contact text-end">
+                    <h6 class="fw-bold mb-2">تواصل معنا</h6>
+                    <p class="mb-1"><i class="fas fa-phone-alt ms-2"></i> 0131042000</p>
+                    <p class="mb-0"><i class="fas fa-envelope ms-2"></i> ir@jic.edu.sa</p>
+                </div>
+            </div>
+            <div>
+                <div class="footer-image-wrapper">
+                    <img height="120px" src="~/images/footer.png" alt="Footer Image">
+                </div>
+            </div>
+        </div>
+        <div class="text-right container small text-muted py-2 border-top">
+            صناعه وحياة
+        </div>
+    </footer>
+    <script src="~/js/popper.min.js"></script>
+    <script src="~/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/jquery-3.7.1.min.js"></script>
+    <script src="~/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('.table').DataTable({
+                lengthChange: false,
+                info: false,
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/ar.json'
+                }
+            });
+        });
+    </script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

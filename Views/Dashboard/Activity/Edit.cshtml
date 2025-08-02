@@ -1,0 +1,18 @@
+﻿@model Club_App.ViewModels.ActivityVMS.ActivityFormViewModel
+
+@{
+    ViewData["Title"] = "تعديل النشاط";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container bg-white p-4 mt-4">
+    <h4 class="mb-3">تعديل النشاط</h4>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="ActivityId" />
+        <partial name="~/Views/Dashboard/Activity/_Form.cshtml" model="Model" />
+        <button type="submit" class="btn btn-primary mt-3">
+            <i class="fas fa-save"></i> تحديث
+        </button>
+    </form>
+</div>

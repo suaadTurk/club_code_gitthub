@@ -1,0 +1,203 @@
+﻿@model Club_App.Models.Club
+@{
+    ViewData["Title"] = "أنشطة النادي";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+
+    // Cast ViewBag items to proper types
+    var operationalActivities = ViewBag.OperationalActivities as List<Club_App.Models.Activity> ?? new List<Club_App.Models.Activity>();
+    var externalActivities = ViewBag.ExternalActivities as List<Club_App.Models.Activity> ?? new List<Club_App.Models.Activity>();
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4 shadow-sm mb-4 text-right">
+                <h3 class="fw-bold">@Model.ClubName</h3>
+                <p class="text-muted">أنشطة النادي</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operational Plan Activities -->
+    <div class="card shadow-sm mb-4 p-4">
+        <div class="card-header d-flex justify-content-between align-items-center bg-light" data-bs-toggle="collapse" data-bs-target="#operationalActivities" style="cursor: pointer;">
+            <span><i class="fas fa-calendar-check me-1"></i> أنشطة الخطة التشغيلية</span>
+            <i class="fas fa-chevron-down rotate-icon" id="icon-operational"></i>
+        </div>
+        <div class="collapse show" id="operationalActivities">
+            <div class="card-body p-4">
+                @if (!operationalActivities.Any())
+                {
+                    <div class="alert alert-warning">لا توجد أنشطة ضمن الخطة التشغيلية.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle text-center">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>عنوان النشاط</th>
+                                    <th>نبذه عن النشاط</th>
+                                    <th>حالة التنفيذ</th>
+                                    <th>تاريخ التنفيذ</th>
+                                    <th>تقرير النشاط</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var activity in operationalActivities)
+                                {
+                                    <tr>
+                                        <td>@activity.ActivityName</td>
+                                        <td>@activity.ActivityDescription</td>
+                                        <td>
+                                            @if (activity.ExcutionStatus == "completed")
+                                            {
+                                                <span class="badge bg-light-success d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    تم التنفيذ
+                                                </span>
+                                            }
+                                            else if (activity.ExcutionStatus == "in_progress")
+                                            {
+                                                <span class="badge bg-light-primary d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    في انتظار التنفيذ
+                                                </span>
+                                            }
+                                            else if (activity.ExcutionStatus == "not_started")
+                                            {
+                                                <span class="badge bg-light-danger d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    تم الإلغاء
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light-secondary d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    @activity.ExcutionStatus
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>@activity.ActivityDate?.ToString("yyyy-MM-dd")</td>
+                                        <td>
+                                            @if (activity.PostActivityInfos != null && activity.PostActivityInfos.Any())
+                                            {
+                                                <small>تم الارفاق</small>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">لا يوجد</small>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- External Activities -->
+    <div class="card shadow-sm mb-4 p-4">
+        <div class="card-header d-flex justify-content-between align-items-center bg-light" data-bs-toggle="collapse" data-bs-target="#externalActivities" style="cursor: pointer;">
+            <span><i class="fas fa-calendar-alt me-1"></i> أنشطة خارج الخطة التشغيلية</span>
+            <i class="fas fa-chevron-down rotate-icon" id="icon-external"></i>
+        </div>
+        <div class="collapse show" id="externalActivities">
+            <div class="card-body p-4">
+                @if (!externalActivities.Any())
+                {
+                    <div class="alert alert-warning">لا توجد أنشطة خارج الخطة.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle text-center">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>عنوان النشاط</th>
+                                    <th>نبذه عن النشاط</th>
+                                    <th>حالة التنفيذ</th>
+                                    <th>تاريخ التنفيذ</th>
+                                    <th>تقرير النشاط</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var activity in externalActivities)
+                                {
+                                    <tr>
+                                        <td>@activity.ActivityName</td>
+                                        <td>@activity.ActivityDescription</td>
+                                        <td>
+                                            @if (activity.ExcutionStatus == "completed")
+                                            {
+                                                <span class="badge bg-light-success d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    تم التنفيذ
+                                                </span>
+                                            }
+                                            else if (activity.ExcutionStatus == "in_progress")
+                                            {
+                                                <span class="badge bg-light-primary d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    في انتظار التنفيذ
+                                                </span>
+                                            }
+                                            else if (activity.ExcutionStatus == "not_started")
+                                            {
+                                                <span class="badge bg-light-danger d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    تم الإلغاء
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light-secondary d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    @activity.ExcutionStatus
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>@activity.ActivityDate?.ToString("yyyy-MM-dd")</td>
+                                        <td>
+                                            @if (activity.PostActivityInfos != null && activity.PostActivityInfos.Any())
+                                            {
+                                                <small>تم الارفاق</small>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">لا يوجد</small>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Collapse functionality
+        document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(header => {
+            header.addEventListener('click', function () {
+                const icon = this.querySelector('i.rotate-icon');
+                if (icon.classList.contains('fa-chevron-down')) {
+                    icon.classList.remove('fa-chevron-down');
+                    icon.classList.add('fa-chevron-up');
+                } else {
+                    icon.classList.remove('fa-chevron-up');
+                    icon.classList.add('fa-chevron-down');
+                }
+            });
+        });
+    </script>
+}

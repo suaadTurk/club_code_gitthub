@@ -1,0 +1,136 @@
+﻿@model Club_App.Models.Club
+@{
+    ViewData["Title"] = "تفاصيل النادي";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="card p-4 shadow-sm mb-4">
+        @if (!string.IsNullOrEmpty(Model.ClubImage))
+        {
+            <img src="@Model.ClubImage" style="height: 100px;width: 100px">
+        }
+        <div class="d-flex justify-content-between">
+            <h4 class="fw-bold">@Model.ClubName</h4>
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.ClubId">
+                تعديل بيانات النادى <i class="fa fa-edit"></i>
+            </a>
+        </div>
+        @if (Model.Users.Any())
+        {
+            var supervisor = Model.Users.First();
+            <p class="text-muted mb-1"><i class="fas fa-user"></i> مشرف النادي : @(supervisor.UserFname + " " + supervisor.UserLname)</p>
+            <p class="text-muted mb-1"><i class="fas fa-mail-forward"></i> البريد الألكتروني : @supervisor.UserEmail</p>
+            <p class="text-muted mb-1"><i class="fas fa-phone-square"></i> رقم الجوال : @supervisor.UserPhoneNumber</p>
+        }
+        <h4>النبذة التعريفية : </h4>
+        <p class="text-muted">@Model.ClubDescription</p>
+    </div>
+
+    <ul class="nav nav-tabs nav-justified mb-4" id="clubTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="activities-tab" data-bs-toggle="tab" data-bs-target="#activities" type="button" role="tab" aria-controls="activities" aria-selected="true">أنشطة النادي</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="work-tab" data-bs-toggle="tab" data-bs-target="#work" type="button" role="tab" aria-controls="work" aria-selected="false">التشغيل الطلابي</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button" role="tab" aria-controls="reports" aria-selected="false">تقارير أنشطة النادي</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="achievements-tab" data-bs-toggle="tab" data-bs-target="#achievements" type="button" role="tab" aria-controls="achievements" aria-selected="false">إنجازات النادي</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="evaluation-tab" data-bs-toggle="tab" data-bs-target="#evaluation" type="button" role="tab" aria-controls="evaluation" aria-selected="false">تقييم النادي</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="clubTabContent">
+        <div class="tab-pane fade show active" id="activities">
+            @await Html.PartialAsync("~/Views/Dashboard/Club/Partials/_ActivitiesPartial.cshtml", Model)
+        </div>
+        <div class="tab-pane fade" id="work">
+            @await Html.PartialAsync("~/Views/Dashboard/Club/Partials/_StudentWorkPartial.cshtml", Model.StudentPaidWorkRequests.ToList())
+        </div>
+        <div class="tab-pane fade" id="reports">
+            @await Html.PartialAsync("~/Views/Dashboard/Club/Partials/_ReportsPartial.cshtml", Model.AnnualOperationalPlans.ToList())
+        </div>
+        <div class="tab-pane fade" id="achievements">
+            @await Html.PartialAsync("~/Views/Dashboard/Club/Partials/_AchievementsPartial.cshtml", Model.Achievements.ToList())
+        </div>
+        <div class="tab-pane fade" id="evaluation">
+            @await Html.PartialAsync("~/Views/Dashboard/Club/Partials/_EvaluationPartial.cshtml", Model.Evaluations.ToList())
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script>
+        // Only render chart if evaluation tab exists
+        if (document.getElementById('evaluation-tab')) {
+            const score = @ViewBag.AverageScore;
+            let color = '#cd8032'; // Default Bronze
+
+            if(score >= 200 && score < 300) color = '#adb5bd';       // Silver
+            else if(score >= 300 && score < 400) color = '#f9d200';  // Gold
+            else if(score >= 400) color = '#b2d7f4';                 // Diamond
+
+            var options = {
+                chart: {
+                    type: 'radialBar',
+                    height: 300,
+                    offsetY: -20,
+                    sparkline: { enabled: true }
+                },
+                series: [score],
+                colors: [color],
+                plotOptions: {
+                    radialBar: {
+                        startAngle: -135,
+                        endAngle: 135,
+                        track: {
+                            background: '#f2f2f2',
+                            strokeWidth: '100%'
+                        },
+                        hollow: {
+                            size: '60%',
+                        },
+                        dataLabels: {
+                            show: false,
+                            name: {
+                                show: true
+                            },
+                            value: {
+                                fontSize: '22px',
+                                offsetY: 10
+                            }
+                        }
+                    }
+                },
+                stroke: {
+                    dashArray: 4
+                },
+                labels: ['']
+            };
+
+            var chart = new ApexCharts(document.querySelector("#clubGaugeChart"), options);
+            chart.render();
+        }
+
+        // Collapse functionality
+        document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(header => {
+            header.addEventListener('click', function () {
+                const icon = this.querySelector('i.rotate-icon');
+                if (icon.classList.contains('fa-chevron-down')) {
+                    icon.classList.remove('fa-chevron-down');
+                    icon.classList.add('fa-chevron-up');
+                } else {
+                    icon.classList.remove('fa-chevron-up');
+                    icon.classList.add('fa-chevron-down');
+                }
+            });
+        });
+    </script>
+}

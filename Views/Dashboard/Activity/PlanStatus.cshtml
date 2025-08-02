@@ -1,0 +1,70 @@
+﻿@model Club_App.ViewModels.ActivityVMS.ActivityIndexViewModel
+
+@{
+    ViewData["Title"] = "الخطة التشغيلية";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+}
+
+<!-- Breadcrumb & Header -->
+<nav aria-label="breadcrumb" class="mb-4 p-3 bg-white border-rounded-1">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="#" class="text-dark text-decoration-none">الخطة التشغيلية</a></li>
+        <li class="breadcrumb-item active" aria-current="page">
+            @(ViewBag.Status == "pending" ? "في انتظار المراجعة" : "تمت المراجعة")
+        </li>
+    </ol>
+</nav>
+
+<!-- Filters -->
+<form method="GET" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label for="year" class="form-label">السنة الأكاديمية</label>
+        <select name="year" id="year" class="form-select" onchange="this.form.submit()">
+            <option value="">كل السنوات</option>
+            @foreach (var year in Model.Plans.Select(p => p.AcademicYear).Distinct())
+            {
+                <option value="@year" selected="@(Context.Request.Query["year"] == year)">@year</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label for="club" class="form-label">النادي</label>
+        <select name="club_id" id="club" class="form-select" onchange="this.form.submit()">
+            <option value="">كل الأندية</option>
+            @foreach (var club in Model.Clubs)
+            {
+                <option value="@club.ClubId" selected="@(Context.Request.Query["club_id"] == club.ClubId.ToString())">
+                    @club.ClubName
+                </option>
+            }
+        </select>
+    </div>
+</form>
+
+<!-- Plans List -->
+@foreach (var club in Model.Clubs)
+{
+    @foreach (var plan in club.AnnualOperationalPlans)
+    {
+        @if (string.IsNullOrEmpty(Context.Request.Query["year"]) || plan.AcademicYear == Context.Request.Query["year"])
+        {
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">@club.ClubName</h5>
+                        <p class="mb-1 text-muted">السنة: @plan.AcademicYear</p>
+                        <p class="mb-1 text-muted">تاريخ التقديم: @plan.DateSubmitted?.ToString("yyyy-MM-dd")</p>
+                        <p class="text-danger">عدد الأنشطة فى انتظار المراجعه : @plan.Activities.Count(a => a.ActivityRequestStatus == "pending")</p>
+                    </div>
+                    <a asp-action="ClubReview"
+                       asp-route-clubId="@club.ClubId"
+                       asp-route-year="@(Context.Request.Query["year"].ToString() ?? plan.AcademicYear)"
+                       class="btn btn-primary">
+                        بدء المراجعة
+                    </a>
+                </div>
+            </div>
+        }
+    }
+}

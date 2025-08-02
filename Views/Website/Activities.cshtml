@@ -1,0 +1,146 @@
+﻿@model Club_App.ViewModels.WebsiteVMs.ActivitiesViewModel
+
+@{
+    ViewData["Title"] = "الأنشطة";
+}
+
+<div class="container py-5">
+    <h2 class="section-title">اكتشف الفعاليات القادمة</h2>
+
+    <!-- Search Section -->
+    <div class="search-container">
+        <form method="get" class="mb-0">
+            <div class="input-group shadow-sm rounded-pill">
+                <input type="text" name="search" value="@Model.Search"
+                       class="form-control form-control-lg border-end-0 rounded-pill"
+                       placeholder="ابحث عن الأنشطة...">
+                <button class="btn btn-primary rounded-pill px-4" type="submit">
+                    <i class="fas fa-search me-2"></i> بحث
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Optional Filter Buttons -->
+    <div class="filter-container">
+        <a href="?filter=upcoming" class="btn btn-outline-primary filter-btn">القادمة</a>
+        <a href="?filter=past" class="btn btn-outline-secondary filter-btn">السابقة</a>
+        <a href="?filter=featured" class="btn btn-outline-success filter-btn">مميزة</a>
+        <a href="?" class="btn btn-outline-dark filter-btn">الكل</a>
+    </div>
+
+    <!-- Activities Grid -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @if (Model.Activities.Any())
+        {
+            @foreach (var activity in Model.Activities)
+            {
+                <div class="col">
+                    <div class="card activity-card h-100 shadow-sm">
+                        <!-- Activity Badge -->
+                        @if (activity.ActivityType == "featured")
+                        {
+                            <div class="activity-badge">مميز</div>
+                        }
+
+                        <!-- Activity Image -->
+                        <img src="@(activity.ActivityImage ?? "https://source.unsplash.com/random/600x400/?event")"
+                             class="card-img-top"
+                             alt="@activity.ActivityName">
+
+                        <div class="card-body">
+                            <!-- Activity Date -->
+                            <p class="activity-date">
+                                <i class="far fa-calendar-alt"></i>
+                                @activity.ActivityDate?.ToString("yyyy-MM-dd")
+                            </p>
+
+                            <!-- Activity Title -->
+                            <h5 class="card-title">@activity.ActivityName</h5>
+
+                            <!-- Activity Description -->
+                            <p class="card-text text-muted">
+                                @(activity.ActivityDescription.Length > 100 ? activity.ActivityDescription.Substring(0, 100) + "..." : activity.ActivityDescription)
+                            </p>
+                        </div>
+
+                        <!-- Card Footer with Read More Button -->
+                        <div class="card-footer">
+                            <button class="btn read-more-btn w-100" data-bs-toggle="modal"
+                                    data-bs-target="#activityModal"
+                                    data-title="@activity.ActivityName"
+                                    data-date="@activity.ActivityDate?.ToString("yyyy-MM-dd")"
+                                    data-description="@activity.ActivityDescription"
+                                    data-image="@(activity.ActivityImage ?? "https://source.unsplash.com/random/800x600/?event")">
+                                <i class="fas fa-info-circle me-2"></i> التفاصيل
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="no-activities">
+                    <i class="far fa-calendar-times"></i>
+                    <h4>لا توجد أنشطة حالياً</h4>
+                    <p class="text-muted">سيتم إضافة الأنشطة القادمة هنا عند توفرها</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Activity Details Modal -->
+<div class="modal fade" id="activityModal" tabindex="-1" aria-labelledby="activityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="activityModalLabel">تفاصيل النشاط</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <img src="" id="modalActivityImage" class="img-fluid rounded mb-3" style="max-height: 300px; width: 100%; object-fit: cover;" alt="Activity Image">
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p><strong><i class="far fa-calendar-alt me-2"></i> التاريخ:</strong> <span id="modalActivityDate"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong><i class="far fa-clock me-2"></i> الوقت:</strong> <span id="modalActivityTime">غير محدد</span></p>
+                    </div>
+                    <div class="col-md-12">
+                        <p><strong><i class="fas fa-map-marker-alt me-2"></i> المكان:</strong> <span id="modalActivityLocation">غير محدد</span></p>
+                    </div>
+                </div>
+
+                <h4 id="modalActivityTitle" class="mb-3"></h4>
+                <p id="modalActivityDescription" class="lead"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var activityModal = document.getElementById('activityModal');
+            activityModal.addEventListener('show.bs.modal', function (event) {
+                var button = event.relatedTarget;
+
+                // Set modal content from button data attributes
+                document.getElementById('modalActivityTitle').textContent = button.getAttribute('data-title');
+                document.getElementById('modalActivityDate').textContent = button.getAttribute('data-date');
+                document.getElementById('modalActivityDescription').textContent = button.getAttribute('data-description');
+
+                // Set image
+                var imageUrl = button.getAttribute('data-image');
+                document.getElementById('modalActivityImage').setAttribute('src', imageUrl);
+            });
+        });
+    </script>
+}

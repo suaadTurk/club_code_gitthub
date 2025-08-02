@@ -1,0 +1,54 @@
+﻿@* Views/Admin/Calendar.cshtml *@
+@model Club_App.ViewModels.AdminVMs.CalendarVM
+@{
+    ViewData["Title"] = "التقويم";
+    Layout = "_DashboardLayout";
+}
+
+@section css {
+<style>
+    .fc .fc-daygrid-day-number,.fc .fc-col-header-cell-cushion {
+        padding: 4px;
+        color: #333333 !important;
+        text-decoration: none !important;
+        position: relative;
+        z-index: 4;
+    }
+    .fc .fc-button-primary {
+        background-color: #0d2a5e;
+        border-color:  #0d2a5e;
+    }
+    .fc .fc-button-primary:disabled {
+        background-color: #a8adff;
+        border-color: #a8adff;
+    }
+</style>
+}
+
+<div class="container bg-white p-4 mt-4">
+    <h3 class="mb-4">📅 التقويم العام للأنشطة والإعلانات والطلبات</h3>
+    <div id="calendar"></div>
+</div>
+
+@section scripts {
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.18/index.global.min.js'></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const calendarEl = document.getElementById('calendar');
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'ar',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth'
+                },
+                events: @Json.Serialize(Model.Events.Select(e => new {
+                    title = e.Title,
+                    start = e.Start.ToString("yyyy-MM-dd")
+                }))
+            });
+            calendar.render();
+        });
+    </script>
+}

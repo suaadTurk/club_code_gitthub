@@ -1,0 +1,27 @@
+﻿@model List<Club_App.Models.StudentPaidWorkRequest>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">لا توجد طلبات تشغيل طلابي لهذا النادي.</div>
+}
+else
+{
+    <div class="row">
+        @foreach (var request in Model)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm border rounded p-3 h-100">
+                    <h5 class="fw-bold mb-2">@request.StudentFname @request.StudentLname (@request.StudentId)</h5>
+                    <p class="mb-1"><strong>الوصف:</strong> @request.WorkDescription</p>
+                    <p class="mb-1"><strong>المبلغ:</strong> @request.WorkPayAmount?.ToString("N2") ريال</p>                    <p class="mb-1">
+                        <strong>الحالة:</strong>
+                        <span class="badge bg-@(request.Status == "موافق عليه" ? "success" : (request.Status == "مرفوض" ? "danger" : "secondary"))">
+                            @request.Status
+                        </span>
+                    </p>
+                    <p class="mb-0"><strong>تم التقديم بواسطة:</strong> @(request.User?.UserFname + " " + request.User?.UserLname ?? "-")</p>
+                </div>
+            </div>
+        }
+    </div>
+}

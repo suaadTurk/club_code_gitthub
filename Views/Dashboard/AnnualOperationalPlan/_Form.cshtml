@@ -1,0 +1,34 @@
+﻿@model Club_App.ViewModels.AnnualOperationalPlanVMs.AnnualOperationalPlanViewModel
+
+<div class="mb-3">
+    <label asp-for="AcademicYear" class="form-label">العام الأكاديمي</label>
+    <select asp-for="AcademicYear" class="form-select">
+        <option value="">اختر العام</option>
+        @for (int year = DateTime.Now.Year; year <= DateTime.Now.Year + 5; year++)
+        {
+            <option value="@year">@year</option>
+        }
+    </select>
+    <span asp-validation-for="AcademicYear" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="DateSubmitted" class="form-label">تاريخ التقديم</label>
+    <input type="date" asp-for="DateSubmitted" class="form-control" />
+    <span asp-validation-for="DateSubmitted" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ClubId" class="form-label">النادي</label>
+    <select asp-for="ClubId" class="form-select">
+        <option value="">اختر النادي</option>
+        @if (Model.Clubs != null)
+        {
+            @foreach (var club in Model.Clubs)
+            {
+                <option value="@club.ClubId">@club.ClubName</option>
+            }
+        }
+    </select>
+    <span asp-validation-for="ClubId" class="text-danger"></span>
+</div>

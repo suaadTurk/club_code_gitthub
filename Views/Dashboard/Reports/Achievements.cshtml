@@ -1,0 +1,335 @@
+﻿@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "تقرير الإنجازات";
+}
+
+@section Styles {
+    <style>
+        .achievement-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .achievement-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+            }
+
+        @@media print {
+            body *
+
+        {
+            visibility: hidden;
+        }
+
+        #report-content, #report-content * {
+            visibility: visible;
+        }
+
+        #report-content {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .no-print, .card-header {
+            display: none !important;
+        }
+
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between bg-white p-4 align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-trophy text-primary me-2"></i> تقرير الإنجازات
+        </h1>
+        <button onclick="printReport()" class="btn btn-primary shadow-sm">
+            <i class="fas fa-print fa-sm"></i> طباعة التقرير
+        </button>
+        <a href="@Url.Action("Index", "Reports")" class="btn btn-danger shadow-sm">
+            <i class="fas fa-arrow-left fa-sm"></i> رجوع
+        </a>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="card shadow mb-4 border-top-primary">
+        <div class="card-header py-3 bg-primary">
+            <h6 class="m-0 font-weight-bold text-white">
+                <i class="fas fa-filter"></i> فلترة النتائج
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="club">النادي</label>
+                            <select class="form-control select2" id="club" name="club">
+                                <option value="">كل الأندية</option>
+                                @foreach (var club in Model.Clubs)
+                                {
+                                    <option value="@club.ClubID" selected="@(Model.SelectedClub == club.ClubID ? "selected" : null)">
+                                        @club.ClubName
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="award_level">مستوى الجائزة</label>
+                            <select class="form-control" id="award_level" name="award_level">
+                                <option value="">كل المستويات</option>
+                                <option value="university" selected="@(Model.AwardLevel == "university" ? "selected" : null)">جامعي</option>
+                                <option value="national" selected="@(Model.AwardLevel == "national" ? "selected" : null)">وطني</option>
+                                <option value="international" selected="@(Model.AwardLevel == "international" ? "selected" : null)">دولي</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="start_date">من تاريخ</label>
+                            <input type="date" class="form-control" id="start_date" name="start_date" value="@Model.StartDate?.ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="end_date">إلى تاريخ</label>
+                            <input type="date" class="form-control" id="end_date" name="end_date" value="@Model.EndDate?.ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-filter"></i> تطبيق الفلترة
+                    </button>
+                    <a href="@Url.Action("Achievements", "Reports")" class="btn btn-secondary px-4">
+                        <i class="fas fa-redo"></i> إعادة تعيين
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Achievements Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                إجمالي الإنجازات
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Achievements.Count</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-trophy fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                إنجازات جامعية
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @((Model.Achievements as IEnumerable<Achievement>).Count(a => a.AwardLevel == "university"))
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-university fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                إنجازات وطنية
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @((Model.Achievements as IEnumerable<Achievement>).Count(a => a.AwardLevel == "university"))
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-flag fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                إنجازات دولية
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @((Model.Achievements as IEnumerable<Achievement>).Count(a => a.AwardLevel == "university"))
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-globe fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Report -->
+    <div id="report-content">
+        @if (Model.Achievements.Count > 0)
+        {
+            <div class="row">
+                @foreach (var achievement in Model.Achievements)
+                {
+                    <div class="col-lg-6 mb-4">
+                        <div class="card p-4 h-100 border-left-@(achievement.AwardLevel == "international" ? "warning" : (achievement.AwardLevel == "national" ? "info" : "success"))">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-trophy text-@(achievement.AwardLevel == "international" ? "warning" : (achievement.AwardLevel == "national" ? "info" : "success")) me-2"></i>
+                                    @achievement.Award
+                                </h5>
+                                <span class="badge bg-@(achievement.AwardLevel == "international" ? "warning" : (achievement.AwardLevel == "national" ? "info" : "success"))">
+                                    @if (achievement.AwardLevel == "international")
+                                    {
+                                        <text><i class="fas fa-globe me-1"></i> دولي</text>
+                                    }
+                                    else if (achievement.AwardLevel == "national")
+                                    {
+                                        <text><i class="fas fa-flag me-1"></i> وطني</text>
+                                    }
+                                    else
+                                    {
+                                        <text><i class="fas fa-university me-1"></i> جامعي</text>
+                                    }
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <i class="fas fa-calendar-alt text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted">تاريخ الإنجاز</small>
+                                                <div class="fw-bold">@achievement.AchievementDate.ToString("yyyy-MM-dd")</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <i class="fas fa-user-tie text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted">المحقق</small>
+                                                <div class="fw-bold">@achievement.AchievedBy</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <h6 class="text-primary mb-2">
+                                        <i class="fas fa-align-left me-1"></i> وصف الإنجاز
+                                    </h6>
+                                    <p class="mb-0">@achievement.AchievementDescription</p>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-club text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted">النادي</small>
+                                                <div class="fw-bold">@achievement.Club.ClubName</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-running text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted">النشاط</small>
+                                                <div class="fw-bold">
+                                                    @(achievement.Activity?.ActivityName ?? "N/A")
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">لا توجد إنجازات مسجلة</h5>
+                <p class="text-muted">لم يتم العثور على إنجازات تطابق معايير البحث المحددة</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تصدير التقرير</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-grid gap-2">
+                    <a href="#" class="btn btn-success">
+                        <i class="fas fa-file-excel me-2"></i> تصدير إلى Excel
+                    </a>
+                    <a href="#" class="btn btn-danger">
+                        <i class="fas fa-file-pdf me-2"></i> تصدير إلى PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function printReport() {
+            var printContents = document.getElementById('report-content').innerHTML;
+            var originalContents = document.body.innerHTML;
+
+            document.body.innerHTML = `
+                <div class="container mt-4">
+                    <div class="text-center mb-4">
+                        <h2>تقرير الإنجازات</h2>
+                        <p class="text-muted">تاريخ التقرير: ${new Date().toLocaleDateString()}</p>
+                    </div>
+                    ${printContents}
+                </div>
+            `;
+
+            window.print();
+            document.body.innerHTML = originalContents;
+            window.location.reload();
+        }
+    </script>
+}

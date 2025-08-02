@@ -1,0 +1,115 @@
+﻿@model Club_App.ViewModels.ActivityVMS.ActivityFormViewModel
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="ActivityName" class="form-label"></label>
+        <input asp-for="ActivityName" class="form-control" />
+        <span asp-validation-for="ActivityName" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="TargetGroup" class="form-label"></label>
+        <select asp-for="TargetGroup" class="form-select">
+            <option value="">اختر الفئة</option>
+            <option value="طلاب">طلاب</option>
+            <option value="طالبات">طالبات</option>
+            <option value="أعضاء هيئة التدريس">أعضاء هيئة التدريس</option>
+            <option value="الموظفين">الموظفين</option>
+            <option value="الجمهور">الجمهور</option>
+            <option value="الجميع">الجميع</option>
+        </select>
+        <span asp-validation-for="TargetGroup" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="ActivityDate" class="form-label"></label>
+        <input asp-for="ActivityDate" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="ActivityDate" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="ActivityType" class="form-label"></label>
+        <select asp-for="ActivityType" class="form-select">
+            <option value="">اختر نوع النشاط</option>
+            <option value="ورشة عمل">ورشة عمل</option>
+            <option value="دورة تدريبية">دورة تدريبية</option>
+            <option value="معرض">معرض</option>
+            <option value="مسابقة">مسابقة</option>
+            <option value="لقاء مفتوح">لقاء مفتوح</option>
+            <option value="ندوة">ندوة</option>
+            <option value="أخرى">أخرى</option>
+        </select>
+        <span asp-validation-for="ActivityType" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="ExcutorOrigin" class="form-label"></label>
+        <select asp-for="ExcutorOrigin" class="form-select">
+            <option value="">اختر الجهة</option>
+            <option value="النادي">النادي</option>
+            <option value="الكلية">الكلية</option>
+            <option value="الجامعة">الجامعة</option>
+            <option value="جهة خارجية">جهة خارجية</option>
+            <option value="أخرى">أخرى</option>
+        </select>
+        <span asp-validation-for="ExcutorOrigin" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="PlanId" class="form-label"></label>
+        <select asp-for="PlanId" class="form-select" asp-items="@(new SelectList(Model.Plans, "PlanId", "AcademicYear"))">
+            <option value="">اختر الخطة</option>
+        </select>
+        <span asp-validation-for="PlanId" class="text-danger"></span>
+    </div>
+
+    @if (Model.ActivityId == 0)
+    {
+        <!-- For CREATE: Set default values and don't include ExistingImagePath -->
+        <input type="hidden" asp-for="ActivityRequestStatus" value="pending" />
+        <input type="hidden" asp-for="ExcutionStatus" value="not_started" />
+        <!-- Don't include ExistingImagePath for new activities -->
+    }
+    else
+    {
+        <!-- For EDIT: Include all fields including ExistingImagePath -->
+        <input type="hidden" asp-for="ExistingImagePath" />
+        <div class="col-md-6 mb-3">
+            <label asp-for="ActivityRequestStatus" class="form-label"></label>
+            <select asp-for="ActivityRequestStatus" class="form-select">
+                <option value="pending">pending</option>
+                <option value="approved">approved</option>
+                <option value="rejected">rejected</option>
+            </select>
+            <span asp-validation-for="ActivityRequestStatus" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="ExcutionStatus" class="form-label"></label>
+            <select asp-for="ExcutionStatus" class="form-select">
+                <option value="not_started">not_started</option>
+                <option value="in_progress">in_progress</option>
+                <option value="completed">completed</option>
+            </select>
+            <span asp-validation-for="ExcutionStatus" class="text-danger"></span>
+        </div>
+    }
+
+    <div class="mb-3 col-md-6">
+        <label asp-for="ActivityImage" class="form-label"></label>
+        <input asp-for="ActivityImage" type="file" class="form-control" accept="image/*" />
+        <span asp-validation-for="ActivityImage" class="text-danger"></span>
+        @if (!string.IsNullOrEmpty(Model.ExistingImagePath))
+        {
+            <div class="mt-2">
+                <img src="@Model.ExistingImagePath" alt="صورة النشاط" width="120" class="img-thumbnail" />
+            </div>
+        }
+    </div>
+
+    <div class="col-12 mb-3">
+        <label asp-for="ActivityDescription" class="form-label"></label>
+        <textarea asp-for="ActivityDescription" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="ActivityDescription" class="text-danger"></span>
+    </div>
+</div>

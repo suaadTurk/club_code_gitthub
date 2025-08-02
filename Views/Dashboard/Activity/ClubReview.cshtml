@@ -1,0 +1,252 @@
+﻿@model Club_App.ViewModels.ActivityVMS.ActivityIndexViewModel
+
+@{
+    ViewData["Title"] = "مراجعة أنشطة النادي";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4 p-3 bg-white border-rounded-1">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="PlanStatus" asp-route-status="pending" class="text-dark text-decoration-none">الخطة التشغيلية</a></li>
+        <li class="breadcrumb-item active" aria-current="page">في انتظار المراجعة</li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Clubs.FirstOrDefault()?.ClubName</li>
+    </ol>
+</nav>
+
+<form method="GET" class="row mb-4">
+    <div class="col-md-4">
+        <label for="year" class="form-label">السنة الأكاديمية</label>
+        <select name="year" id="year" class="form-select" onchange="this.form.submit()">
+            <option value="">كل السنوات</option>
+            @foreach (var year in Model.Plans.Select(p => p.AcademicYear).Distinct())
+            {
+                <option value="@year" selected="@(Context.Request.Query["year"] == year)">@year</option>
+            }
+        </select>
+    </div>
+</form>
+
+<div class="container">
+    <!-- Operational Plan Activities -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#operationalActivities" style="cursor:pointer;">
+            <span><i class="fas fa-calendar-check me-1"></i> أنشطة الخطة التشغيلية</span>
+            <i class="fas fa-chevron-down rotate-icon"></i>
+        </div>
+        <div class="collapse show" id="operationalActivities">
+            <div class="card-body p-4">
+                @if (!Model.Activities.Any(a => a.PlanId.HasValue))
+                {
+                    <div class="alert alert-warning text-center">لا توجد أنشطة ضمن الخطة التشغيلية.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center align-middle">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>عنوان النشاط</th>
+                                    <th>نبذة عن النشاط</th>
+                                    <th>تاريخ التنفيذ</th>
+                                    <th>حالة النشاط</th>
+                                    <th>التعليق</th>
+                                    <th>التفاصيل</th>
+                                    <th>تنفيذ المراجعة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var activity in Model.Activities.Where(a => a.PlanId.HasValue))
+                                {
+                                    <tr>
+                                        <td>@activity.ActivityName</td>
+                                        <td>@activity.ActivityDescription</td>
+                                        <td>@activity.ActivityDate?.ToString("yyyy-MM-dd")</td>
+                                        <td>
+                                            @{
+                                                var status = activity.ActivityRequestStatus;
+                                                var colors = new Dictionary<string, string>
+                                                                        {
+                                                                        { "approved", "success" },
+                                                                        { "pending", "secondary" },
+                                                                        { "rejected", "danger" }
+                                                                        };
+                                                var label = new Dictionary<string, string>
+                                                                        {
+                                                                        { "approved", "تم القبول" },
+                                                                        { "pending", "قيد المراجعه" },
+                                                                        { "rejected", "تم الرفض" }
+                                                                        };
+                                            }
+                                            <span class="badge bg-light-@(colors[status])">
+                                                @label[status]
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @(activity.ReviewNote ?? "لا يوجد")
+                                        </td>
+                                        <td>
+                                            @if (activity.PostActivityInfos.Any())
+                                            {
+                                                <!-- Button trigger modal -->
+                                                <button type="button" class="btn btn-sm btn-outline-primary ms-2" data-bs-toggle="modal" data-bs-target="#postActivityModal@(activity.ActivityId)">
+                                                    <i class="fas fa-eye"></i> التفاصيل
+                                                </button>
+
+                                                <!-- Post Activity Details Modal -->
+                                                <div class="modal fade" id="postActivityModal@(activity.ActivityId)" tabindex="-1" aria-labelledby="postActivityModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header bg-light">
+                                                                <h5 class="modal-title fw-bold text-primary" id="postActivityModalLabel">
+                                                                    <i class="fas fa-clipboard-list me-2"></i>تفاصيل ما بعد النشاط
+                                                                </h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="row mb-6">
+                                                                    <div class="col-md-3">
+                                                                        <div class="detail-item mb-3">
+                                                                            <span class="detail-label fw-bold text-muted">عدد الحضور:</span>
+                                                                            <span class="detail-value badge bg-primary rounded-pill px-3 py-1">
+                                                                                @activity.PostActivityInfos.FirstOrDefault()?.NumberOfAttendees ?? "غير محدد"
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-6">
+                                                                        <h6 class="section-title fw-bold text-secondary mb-3 border-bottom pb-2">
+                                                                            <i class="fas fa-align-left me-2"></i>وصف ما بعد النشاط
+                                                                        </h6>
+                                                                        <div class="card bg-light border-0">
+                                                                            <div class="card-body">
+                                                                                <p class="card-text">@activity.PostActivityInfos.FirstOrDefault()?.PostActDescription ?? "لا يوجد وصف"</p>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                @if (!string.IsNullOrEmpty(activity.PostActivityInfos.FirstOrDefault()?.PostActImages))
+                                                                {
+                                                                    <div class="mb-4">
+                                                                        <h6 class="section-title fw-bold text-secondary mb-3 border-bottom pb-2">
+                                                                            <i class="fas fa-images me-2"></i>الصور المرفقة
+                                                                        </h6>
+                                                                        <div class="row">
+                                                                            <div class="col-md-4 mb-3">
+                                                                                <div class="card h-100">
+                                                                                    <img src="@activity.PostActivityInfos.FirstOrDefault()?.PostActImages" class="card-img-top img-thumbnail" alt="صورة النشاط">
+                                                                                    <div class="card-footer bg-white text-center">
+                                                                                        <a href="@activity.PostActivityInfos.FirstOrDefault()?.PostActImages" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                                                            <i class="fas fa-expand"></i> عرض كامل
+                                                                                        </a>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                                    <i class="fas fa-times me-2"></i>إغلاق
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">لا يوجد</small>
+                                            }
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-secondary" data-bs-toggle="modal"
+                                                    data-bs-target="#reviewModal@(activity.ActivityId)">
+                                                <i class="fas fa-eye"></i> مراجعة
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- External Activities -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#externalActivities" style="cursor:pointer;">
+            <span><i class="fas fa-calendar-alt me-1"></i> أنشطة خارج الخطة التشغيلية</span>
+            <i class="fas fa-chevron-down rotate-icon"></i>
+        </div>
+        <div class="collapse show" id="externalActivities">
+            <div class="card-body p-4">
+                @if (!Model.Activities.Any(a => !a.PlanId.HasValue))
+                {
+                    <div class="alert alert-warning text-center">لا توجد أنشطة خارج الخطة التشغيلية.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center align-middle">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>العنوان</th>
+                                    <th>الوصف</th>
+                                    <th>الحالة</th>
+                                    <th>تاريخ التنفيذ</th>
+                                    <th>تقرير النشاط</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var activity in Model.Activities.Where(a => !a.PlanId.HasValue))
+                                {
+                                    <tr>
+                                        <td>@activity.ActivityName</td>
+                                        <td>@activity.ActivityDescription</td>
+                                        <td>
+                                            @{
+                                                var status = activity.ExcutionStatus;
+                                                var colors = new Dictionary<string, string>
+                                                                        {
+                                                                        { "completed", "success" },
+                                                                        { "in_progress", "primary" },
+                                                                        { "not_started", "danger" }
+                                                                        };
+                                                var label = new Dictionary<string, string>
+                                                                        {
+                                                                        { "completed", "تم التنفيذ" },
+                                                                        { "in_progress", "في انتظار التنفيذ" },
+                                                                        { "not_started", "تم الإلغاء" }
+                                                                        };
+                                            }
+                                            <span class="badge bg-light-@(colors[status])">
+                                                @label[status]
+                                            </span>
+                                        </td>
+                                        <td>@activity.ActivityDate?.ToString("yyyy-MM-dd")</td>
+                                        <td>
+                                            @if (activity.PostActivityInfos.Any())
+                                            {
+                                                <small class="text-success">تم الإرفاق</small>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">لا يوجد</small>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="~/Views/Dashboard/Activity/_Modals.cshtml" model="Model.CompletedActivities" />

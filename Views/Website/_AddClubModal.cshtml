@@ -1,0 +1,51 @@
+﻿<div class="modal fade" id="addClubModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">إضافة نادي جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-controller="Admin" asp-action="AddClub" method="post" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="clubName" class="form-label">اسم النادي</label>
+                        <input type="text" name="clubName" id="clubName" class="form-control">
+                        <span class="text-danger" data-valmsg-for="clubName" data-valmsg-replace="true"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="clubDescription" class="form-label">وصف النادي</label>
+                        <textarea name="clubDescription" id="clubDescription" class="form-control"></textarea>
+                        <span class="text-danger" data-valmsg-for="clubDescription" data-valmsg-replace="true"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="clubType" class="form-label">نوع النادي</label>
+                        <select name="clubType" id="clubType" class="form-select">
+                            <option value="">اختر النوع</option>
+                            <option value="تخصصي">تخصصي</option>
+                            <option value="عام">عام</option>
+                        </select>
+                        <span class="text-danger" data-valmsg-for="clubType" data-valmsg-replace="true"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">صورة النادي</label>
+                        <input type="file" name="clubImage" class="form-control">
+                        <span class="text-danger" data-valmsg-for="clubImage" data-valmsg-replace="true"></span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i> حفظ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+

@@ -1,0 +1,213 @@
+﻿<ul class="nav flex-column sidebar-nav">
+    @* 🛠️ Admin فقط *@
+    @if (User.IsInRole("admin"))
+    {
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Dashboard" && ViewContext.RouteData.Values["Controller"].ToString() == "Admin" ? "active" : "")" asp-action="Dashboard" asp-controller="Admin">
+                <i class="fas fa-home"></i> الرئيسية
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Announcement" ? "active" : "")" asp-action="Index" asp-controller="Announcement">
+                <i class="fas fa-file-image"></i> الأعلانات
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "User" ? "active" : "")" asp-action="Index" asp-controller="User">
+                <i class="fas fa-users"></i> إدارة المستخدمين
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Club" ? "active" : "")" asp-action="Index" asp-controller="Club">
+                <i class="fas fa-house"></i> إداره الأندية
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "AnnualOperationalPlan" ? "active" : "")" asp-action="Index" asp-controller="AnnualOperationalPlan">
+                <i class="fas fa-chart-line"></i> الخطة التشغيلية
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Activity" ? "active" : "")" asp-action="Index" asp-controller="Activity">
+                <i class="fas fa-bullhorn"></i>   الأنشطة
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Achievement" ? "active" : "")" asp-action="Index" asp-controller="Achievement">
+                <i class="fas fa-trophy"></i>   الإنجازات
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "StudentPaidWorkRequest" ? "active" : "")" asp-action="Index" asp-controller="StudentPaidWorkRequest">
+                <i class="fas fa-briefcase"></i>  التشغيل الطلابي
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Report" ? "active" : "")" asp-action="Report" asp-controller="Admin">
+                <i class="fas fa-chart-line me-2"></i>  التقارير
+            </a>
+        </li>
+    }
+
+    @* 🥇 وكيل العمادة لشؤون الطلاب *@
+    @if (User.IsInRole("DeputyDean"))
+    {
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Dashboard" && ViewContext.RouteData.Values["Controller"].ToString() == "Admin" ? "active" : "")" asp-action="Dashboard" asp-controller="Admin">
+                <i class="fas fa-home"></i> الرئيسية
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Club" ? "active" : "")" asp-action="Index" asp-controller="Club">
+                <i class="fas fa-house"></i> إدارة  الأندية
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Activity" && ViewContext.RouteData.Values["Action"].ToString() == "PlanStatus" ? "active" : "")" asp-action="PlanStatus" asp-controller="Activity" asp-route-status="pending">
+                <i class="fas fa-calendar"></i>   مراجعة الخطة التشغيلية
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Activity" && ViewContext.RouteData.Values["Action"].ToString() == "Feedback" ? "active" : "")" asp-action="Feedback" asp-controller="Activity">
+                <i class="fas fa-star"></i>تقييم الخطة التشغيلية
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Activity" && ViewContext.RouteData.Values["Action"].ToString() == "Index" ? "active" : "")" asp-action="Index" asp-controller="Activity">
+                <i class="fas fa-bullhorn"></i> مراجعة واعتماد الأنشطة
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Achievement" ? "active" : "")" asp-action="Index" asp-controller="Achievement">
+                <i class="fas fa-trophy"></i> عرض جميع الإنجازات
+            </a>
+        </li>
+
+       @*  <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "StudentPaidWorkRequest" ? "active" : "")" asp-action="Index" asp-controller="StudentPaidWorkRequest">
+                <i class="fas fa-briefcase"></i> مراجعة تشغيل طلابي
+            </a>
+        </li> *@
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Report" ? "active" : "")" asp-action="Report" asp-controller="Admin">
+                <i class="fas fa-chart-line me-2"></i>  التقارير
+            </a>
+        </li>
+    }
+
+    @* 🥈 رئيس قسم شؤون الطلاب *@
+    @if (User.IsInRole("HeadOfStudentServices"))
+    {
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Club" ? "active" : "")" asp-action="Index" asp-controller="Club">
+                <i class="fas fa-house"></i> إداره الأندية
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Activity" && ViewContext.RouteData.Values["Action"].ToString() == "PlanStatus" ? "active" : "")" asp-action="PlanStatus" asp-controller="Activity" asp-route-status="pending">
+                <i class="fas fa-calendar"></i>   مراجعة الخطة التشغيلية
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Activity" && ViewContext.RouteData.Values["Action"].ToString() == "Feedback" ? "active" : "")" asp-action="Feedback" asp-controller="Activity">
+                <i class="fas fa-star"></i>تقييم الخطة التشغيلية
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Activity" && ViewContext.RouteData.Values["Action"].ToString() == "Index" ? "active" : "")" asp-action="Index" asp-controller="Activity">
+                <i class="fas fa-bullhorn"></i> مراجعة واعتماد الأنشطة
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Achievement" ? "active" : "")" asp-action="Index" asp-controller="Achievement">
+                <i class="fas fa-trophy"></i> عرض جميع الإنجازات
+            </a>
+        </li>
+
+       @*  <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "StudentPaidWorkRequest" ? "active" : "")" asp-action="Index" asp-controller="StudentPaidWorkRequest">
+                <i class="fas fa-briefcase"></i> مراجعة تشغيل طلابي
+            </a>
+        </li> *@
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Report" ? "active" : "")" asp-action="Report" asp-controller="Admin">
+                <i class="fas fa-chart-line me-2"></i> التقرير العام
+            </a>
+        </li>
+    }
+
+    @* 🥉 مشرف النادي *@
+    @if (User.IsInRole("ClubSupervisor"))
+    {
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Club" && ViewContext.RouteData.Values["Action"].ToString() == "Show" ? "active" : "")" asp-action="Show" asp-controller="Club" asp-route-id="@User.FindFirst("ClubID")?.Value">
+                <i class="fas fa-user-cog"></i> إدارة النادي
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Activity" ? "active" : "")" asp-action="Index" asp-controller="Activity">
+                <i class="fas fa-bullhorn"></i> انشطة النادى
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Achievement" ? "active" : "")" asp-action="Index" asp-controller="Achievement">
+                <i class="fas fa-trophy"></i> إنجازات النادى
+            </a>
+        </li>
+
+       @*  <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "StudentPaidWorkRequest" ? "active" : "")" asp-action="Index" asp-controller="StudentPaidWorkRequest">
+                <i class="fas fa-briefcase"></i> التشغيل الطلابي
+            </a>
+        </li> *@
+
+        <li class="nav-item">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Report" ? "active" : "")" asp-action="Report" asp-controller="Admin">
+                <i class="fas fa-chart-line me-2"></i>  التقارير
+            </a>
+        </li>
+    }
+
+    @* 🔁 روابط مشتركة للجميع *@
+    <li class="nav-item">
+        <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Calendar" ? "active" : "")" asp-action="Calendar" asp-controller="Admin">
+            <i class="fas fa-calendar-alt"></i> التقويم
+        </a>
+    </li>
+
+    <li class="nav-item">
+        <form asp-action="Logout" asp-controller="Auth" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="nav-link btn btn-link text-start text-danger">
+                <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+            </button>
+        </form>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link text-danger" asp-action="Index" asp-controller="Home">
+            <i class="fas fa-arrow-right"></i> رجوع للموقع
+        </a>
+    </li>
+</ul>

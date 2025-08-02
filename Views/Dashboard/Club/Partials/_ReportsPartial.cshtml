@@ -1,0 +1,40 @@
+﻿@model List<Club_App.Models.AnnualOperationalPlan>
+
+@if (!Model.Any() || !Model.SelectMany(p => p.Activities).Any())
+{
+    <div class="alert alert-info">لا توجد تقارير حالياً.</div>
+}
+else
+{
+    foreach (var plan in Model)
+    {
+        foreach (var activity in plan.Activities)
+        {
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-light d-flex justify-content-between">
+                    <strong>@activity.ActivityName</strong>
+                    <span class="text-muted">@activity.ActivityDate?.ToString("yyyy-MM-dd")</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>الوصف:</strong> @(string.IsNullOrEmpty(activity.ActivityDescription) ? "لا يوجد وصف متاح." : activity.ActivityDescription)</p>
+                    <p><strong>الجهة المنفذة:</strong> @activity.ExcutorOrigin</p>
+                    <p>
+                        <strong>الحالة:</strong>
+                        @{
+                            var status = activity.ActivityRequestStatus?.ToLower();
+                            var color = status == "approved" ? "success" :
+                            status == "pending" ? "secondary" :
+                            status == "rejected" ? "danger" : "secondary";
+                            var label = status == "approved" ? "تم القبول" :
+                            status == "pending" ? "قيد المراجعه" :
+                            status == "rejected" ? "تم الرفض" : status;
+                        }
+                        <span class="badge bg-light-@color">
+                            @label
+                        </span>
+                    </p>
+                </div>
+            </div>
+        }
+    }
+}

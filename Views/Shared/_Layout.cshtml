@@ -1,0 +1,148 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="h-100">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title> نادى الطلاب</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="~/lib/font-awesome/css/all.min.css" />
+    <link rel="stylesheet" href="~/Club_App.styles.css" asp-append-version="true" />
+    <style>
+        /* Fix for footer positioning */
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            flex: 1 0 auto;
+        }
+
+        footer {
+            flex-shrink: 0;
+        }
+
+        /* Fix for button and event propagation issues */
+        .btn, .form-control, .form-select {
+            pointer-events: auto !important;
+        }
+
+        tr, td {
+            pointer-events: none;
+        }
+
+        /* RTL form select adjustments */
+        body[dir="rtl"] .form-select {
+            padding-right: 0.75rem;
+            padding-left: 2.25rem;
+            background-position: left 0.75rem center;
+        }
+
+        /* Footer styling */
+        .footer1 {
+            background-color: white;
+            padding-top: 0.5rem;
+        }
+
+        .footer-contact {
+            text-align: end;
+        }
+
+        .footer-image-wrapper {
+            height: 120px;
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" asp-controller="Website" asp-action="Home">
+                <img src="~/images/logo_.png" alt="Royal Commission Logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto customUL">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Index" && ViewContext.RouteData.Values["Controller"].ToString() == "Home" ? "active" : "")" asp-controller="Website" asp-action="Home">الرئيسية</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Announcements" ? "active" : "")" asp-controller="Website" asp-action="Announcements">الإعلانات</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Clubs" ? "active" : "")" asp-controller="Website" asp-action="Clubs">النوادي</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Activities" ? "active" : "")" asp-controller="Website" asp-action="Activities">الأنشطة</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "AdminLinks" ? "active" : "")" asp-controller="Admin" asp-action="AdminLinks">صفحات الاداره</a>
+                    </li>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["Controller"].ToString() == "Admin" && ViewContext.RouteData.Values["Action"].ToString() == "Dashboard" ? "active" : "")" asp-controller="Admin" asp-action="Dashboard">لوحة التحكم</a>
+                        </li>
+                    }
+                </ul>
+
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <form class="d-flex ms-3" method="post" asp-controller="Auth" asp-action="Logout">
+                        <button class="btn btn-outline-light" type="submit">
+                            <i class="fa fa-sign-out"></i> تسجيل الخروج
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Auth" asp-action="Login" class="btn btn-outline-light ms-3">
+                        <i class="fa fa-sign-in-alt"></i> تسجيل الدخول
+                    </a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <div class="container flex-grow-1">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer1 mt-auto">
+        <div class="d-flex justify-content-between">
+            <div class="d-flex justify-content-start align-items-start p-4">
+                <div class="footer-contact">
+                    <h6 class="fw-bold mb-2">تواصل معنا</h6>
+                    <p class="mb-1"><i class="fas fa-phone-alt ms-2"></i> 0131042000</p>
+                    <p class="mb-0"><i class="fas fa-envelope ms-2"></i> ir@jic.edu.sa</p>
+                </div>
+            </div>
+
+            <div class="">
+                <div class="footer-image-wrapper">
+                    <img height="120px" src="~/images/footer.png" alt="Footer Image">
+                </div>
+            </div>
+        </div>
+        <div class="text-right container small text-muted py-2 border-top">
+            صناعه وحياة
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

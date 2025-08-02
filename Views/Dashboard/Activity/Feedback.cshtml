@@ -1,0 +1,382 @@
+﻿@model Club_App.ViewModels.ActivityVMS.ActivityIndexViewModel
+
+@{
+    ViewData["Title"] = "تقييم أنشطة النادي";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container">
+    <form method="GET" id="clubFilterForm" class="mb-4 text-start">
+        <label for="clubSelect" class="fw-bold me-2">اختر النادي:</label>
+        <select id="clubSelect" name="club_id" class="form-select d-inline-block w-auto"
+                onchange="window.location.href = '/Admin/Activity/ClubActivities/' + this.value;">
+            @foreach (var club in Model.Clubs)
+            {
+                <option value="@club.ClubId" selected="@(Model.SelectedClubId == club.ClubId)">
+                    @club.ClubName
+                </option>
+            }
+        </select>
+    </form>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4 shadow-sm mb-4 text-right">
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <h3 class="fw-bold">@Model.Clubs.FirstOrDefault(c => c.ClubId == Model.SelectedClubId)?.ClubName</h3>
+                        <p class="text-muted">تقييم أنشطة النادي</p>
+                    </div>
+                    <div class="col-md-3">
+                        <ul class="list-unstyled fs-6">
+                            <li><span class="badge" style="background-color:#cd8032;width: 100px;">البـرونزي</span></li>
+                            <li><span class="badge bg-secondary" style="width: 100px;">الفضـي</span></li>
+                            <li><span class="badge" style="background-color:#f9d200;width: 100px;">الذهـبي</span></li>
+                            <li><span class="badge" style="background-color:#b2d7f4;width: 100px;">الألماسي</span></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6 text-center">
+                        <div id="clubGaugeChart" style="max-width: 300px; margin: auto;"></div>
+                        <p class="mt-3 fw-bold">درجة النادي: @Model.Activities.Sum(a => a.Evaluations.FirstOrDefault()?.EvaluationScore ?? 0)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operational Plan Activities -->
+    <div class="card shadow-sm mb-4 p-4">
+        <div class="card-header d-flex justify-content-between align-items-center bg-light"
+             data-bs-toggle="collapse" data-bs-target="#operationalActivities" style="cursor: pointer;">
+            <span><i class="fas fa-calendar-check me-1"></i> تقييم انشطة الخطة التشغيلية</span>
+            <i class="fas fa-chevron-down rotate-icon" id="icon-operational"></i>
+        </div>
+        <div class="collapse show" id="operationalActivities">
+            <div class="card-body p-4">
+                @if (!Model.Activities.Any(a => a.PlanId.HasValue))
+                {
+                    <div class="alert alert-warning">لا توجد أنشطة ضمن الخطة التشغيلية.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle text-center" id="operationalTable">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th style="cursor: pointer;" onclick="sortTable('operationalTable', 0)">
+                                        عنوان النشاط <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th>نبذه عن النشاط</th>
+                                    <th>حالة التنفيذ</th>
+                                    <th style="cursor: pointer;" onclick="sortTable('operationalTable', 3)">
+                                        تاريخ التنفيذ <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th>تقرير النشاط</th>
+                                    <th>قيم</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var activity in Model.Activities.Where(a => a.PlanId.HasValue))
+                                {
+                                    <tr>
+                                        <td>@activity.ActivityName</td>
+                                        <td>@(activity.ActivityDescription ?? "لا يوجد وصف")</td>
+                                        <td>
+                                            @if (activity.ExcutionStatus == "completed")
+                                            {
+                                                <span class="badge bg-light-success d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    تم التنفيذ
+                                                </span>
+                                            }
+                                            else if (activity.ExcutionStatus == "in_progress")
+                                            {
+                                                <span class="badge bg-light-primary d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    في انتظار التنفيذ
+                                                </span>
+                                            }
+                                            else if (activity.ExcutionStatus == "not_started")
+                                            {
+                                                <span class="badge bg-light-danger d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    تم الإلغاء
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light-secondary d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    @activity.ExcutionStatus
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>@activity.ActivityDate?.ToString("yyyy-MM-dd")</td>
+                                        <td>
+                                            @if (activity.PostActivityInfos?.Any() == true)
+                                            {
+                                                <small>تم الارفاق</small>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">لا يوجد</small>
+                                            }
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-warning text-dark"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#evaluationModal@(activity.ActivityId)">
+                                                <i class="fas fa-star"></i> تقييم
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- External Activities -->
+    <div class="card shadow-sm mb-4 p-4">
+        <div class="card-header d-flex justify-content-between align-items-center bg-light"
+             data-bs-toggle="collapse" data-bs-target="#externalActivities" style="cursor: pointer;">
+            <span><i class="fas fa-calendar-alt me-1"></i> تقييم الانشطة خارج الخطة التشغيلية</span>
+            <i class="fas fa-chevron-down rotate-icon" id="icon-external"></i>
+        </div>
+        <div class="collapse show" id="externalActivities">
+            <div class="card-body p-4">
+                @if (!Model.Activities.Any(a => !a.PlanId.HasValue))
+                {
+                    <div class="alert alert-warning">لا توجد أنشطة خارج الخطة.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle text-center" id="externalTable">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th style="cursor: pointer;" onclick="sortTable('externalTable', 0)">
+                                        عنوان النشاط <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th>نبذه عن النشاط</th>
+                                    <th>حالة التنفيذ</th>
+                                    <th style="cursor: pointer;" onclick="sortTable('externalTable', 3)">
+                                        تاريخ التنفيذ <i class="fas fa-sort ms-1"></i>
+                                    </th>
+                                    <th>تقرير النشاط</th>
+                                    <th>قيم النادى</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var activity in Model.Activities.Where(a => !a.PlanId.HasValue))
+                                {
+                                    <tr>
+                                        <td>@activity.ActivityName</td>
+                                        <td>@(activity.ActivityDescription ?? "لا يوجد وصف")</td>
+                                        <td>
+                                            @if (activity.ExcutionStatus == "completed")
+                                            {
+                                                <span class="badge bg-light-success d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    تم التنفيذ
+                                                </span>
+                                            }
+                                            else if (activity.ExcutionStatus == "in_progress")
+                                            {
+                                                <span class="badge bg-light-primary d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    في انتظار التنفيذ
+                                                </span>
+                                            }
+                                            else if (activity.ExcutionStatus == "not_started")
+                                            {
+                                                <span class="badge bg-light-danger d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    تم الإلغاء
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light-secondary d-inline-flex align-items-center px-3 py-1 rounded-pill fw-semibold">
+                                                    <span class="me-2 rounded-circle d-inline-block" style="width: 10px; height: 10px; background-color: currentColor;"></span>
+                                                    @activity.ExcutionStatus
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>@activity.ActivityDate?.ToString("yyyy-MM-dd")</td>
+                                        <td>
+                                            @if (activity.PostActivityInfos?.Any() == true)
+                                            {
+                                                <small>تم الارفاق</small>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">لا يوجد</small>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (activity.ExcutionStatus == "completed")
+                                            {
+                                                <button class="btn btn-sm btn-outline-warning text-dark"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#evaluationModal@(activity.ActivityId)">
+                                                    <i class="fas fa-star"></i> تقييم
+                                                </button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="~/Views/Dashboard/Activity/_Modals.cshtml" model="Model.CompletedActivities" />
+
+@section Scripts {
+    <!-- REMOVED ALL DATATABLES REFERENCES -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <script>
+        // Completely disable DataTables and prevent any initialization
+        window.$ = window.jQuery = jQuery.noConflict(true);
+
+        // Override DataTable function to prevent any calls
+        if (typeof $.fn.DataTable !== 'undefined') {
+            delete $.fn.DataTable;
+            delete $.fn.dataTable;
+        }
+
+        $(document).ready(function() {
+            console.log('=== DATATABLES COMPLETELY DISABLED ===');
+            console.log('Using pure HTML tables with manual sorting');
+
+            // Manual table sorting function
+            window.sortTable = function(tableId, columnIndex) {
+                var table = document.getElementById(tableId);
+                if (!table) return;
+
+                var tbody = table.querySelector('tbody');
+                var rows = Array.from(tbody.querySelectorAll('tr'));
+
+                // Toggle sort direction
+                var isAscending = table.getAttribute('data-sort-dir') !== 'asc';
+                table.setAttribute('data-sort-dir', isAscending ? 'asc' : 'desc');
+
+                rows.sort(function(a, b) {
+                    var aText = a.cells[columnIndex].textContent.trim();
+                    var bText = b.cells[columnIndex].textContent.trim();
+
+                    // Try to sort as numbers first, then as text
+                    var aNum = parseFloat(aText);
+                    var bNum = parseFloat(bText);
+
+                    if (!isNaN(aNum) && !isNaN(bNum)) {
+                        return isAscending ? aNum - bNum : bNum - aNum;
+                    } else {
+                        return isAscending ? aText.localeCompare(bText) : bText.localeCompare(aText);
+                    }
+                });
+
+                // Re-append sorted rows
+                rows.forEach(function(row) {
+                    tbody.appendChild(row);
+                });
+
+                // Update sort icons
+                var headers = table.querySelectorAll('th');
+                headers.forEach(function(header, index) {
+                    var icon = header.querySelector('i');
+                    if (icon) {
+                        if (index === columnIndex) {
+                            icon.className = isAscending ? 'fas fa-sort-up ms-1' : 'fas fa-sort-down ms-1';
+                        } else {
+                            icon.className = 'fas fa-sort ms-1';
+                        }
+                    }
+                });
+            };
+
+            // Collapse functionality
+            $('[data-bs-toggle="collapse"]').on('click', function() {
+                $(this).find('.rotate-icon').toggleClass('fa-chevron-down fa-chevron-up');
+            });
+
+            // ApexCharts gauge configuration
+            const score = @Model.Activities.Sum(a => a.Evaluations.FirstOrDefault()?.EvaluationScore ?? 0);
+            let color = '#cd8032'; // Bronze (default)
+            const maxValue = 500;
+
+            // Determine color based on score
+            if (score >= 200 && score < 300) {
+                color = '#adb5bd'; // Silver
+            } else if (score >= 300 && score < 400) {
+                color = '#f9d200'; // Gold
+            } else if (score >= 400) {
+                color = '#b2d7f4'; // Diamond
+            }
+
+            const percentage = Math.min((score / maxValue) * 100, 100);
+
+            var chartOptions = {
+                chart: {
+                    type: 'radialBar',
+                    height: 300,
+                    offsetY: -20,
+                    sparkline: { enabled: true }
+                },
+                series: [percentage],
+                colors: [color],
+                plotOptions: {
+                    radialBar: {
+                        startAngle: -135,
+                        endAngle: 135,
+                        track: {
+                            background: '#f2f2f2',
+                            strokeWidth: '100%'
+                        },
+                        hollow: {
+                            size: '60%',
+                        },
+                        dataLabels: {
+                            show: true,
+                            name: {
+                                show: false
+                            },
+                            value: {
+                                fontSize: '22px',
+                                offsetY: 10,
+                                formatter: function() {
+                                    return score;
+                                }
+                            }
+                        }
+                    }
+                },
+                stroke: {
+                    dashArray: 4
+                },
+                labels: ['النقاط']
+            };
+
+            // Initialize ApexCharts gauge
+            try {
+                var chart = new ApexCharts(document.querySelector("#clubGaugeChart"), chartOptions);
+                chart.render();
+                console.log('ApexCharts gauge initialized successfully');
+            } catch (error) {
+                console.error('Error initializing ApexCharts gauge:', error);
+            }
+
+            console.log('=== PAGE INITIALIZATION COMPLETE ===');
+            console.log('No DataTables warnings should appear now');
+        });
+    </script>
+}

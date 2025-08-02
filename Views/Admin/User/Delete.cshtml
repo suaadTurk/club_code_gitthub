@@ -1,0 +1,42 @@
+﻿@model Club_App.Models.User
+
+@{
+    ViewData["Title"] = "حذف مستخدم";
+    Layout = "~/Views/Admin/_DashboardLayout.cshtml";
+
+}
+
+<div class="container bg-white p-4 mt-4">
+    <h3>هل أنت متأكد من حذف هذا المستخدم؟</h3>
+
+    <div>
+        <h4>المستخدم</h4>
+        <hr />
+        <dl class="row">
+            <dt class="col-sm-2">
+                الاسم
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.UserFname) @Html.DisplayFor(model => model.UserLname)
+            </dd>
+            <dt class="col-sm-2">
+                البريد الإلكتروني
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.UserEmail)
+            </dd>
+            <dt class="col-sm-2">
+                رقم الجوال
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.UserPhoneNumber)
+            </dd>
+        </dl>
+
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="UserId" />
+            <input type="submit" value="حذف" class="btn btn-danger" /> |
+            <a asp-action="Index" class="btn btn-secondary">العودة إلى القائمة</a>
+        </form>
+    </div>
+</div>

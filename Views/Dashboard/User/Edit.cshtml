@@ -1,0 +1,76 @@
+﻿@model Club_App.ViewModels.UserVMs.UserEditViewModel
+
+@{
+    ViewData["Title"] = "تعديل مستخدم";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container bg-white p-4 mt-4">
+    <h3>تعديل مستخدم</h3>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="UserId" />
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="UserFname" class="form-label">الاسم الأول *</label>
+                <input asp-for="UserFname" class="form-control" />
+                <span asp-validation-for="UserFname" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="UserLname" class="form-label">الاسم الأخير *</label>
+                <input asp-for="UserLname" class="form-control" />
+                <span asp-validation-for="UserLname" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="UserEmail" class="form-label">البريد الإلكتروني *</label>
+                <input asp-for="UserEmail" class="form-control" />
+                <span asp-validation-for="UserEmail" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="UserPhoneNumber" class="form-label">رقم الجوال *</label>
+                <input asp-for="UserPhoneNumber" class="form-control" />
+                <span asp-validation-for="UserPhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="UserRoleId" class="form-label">الدور *</label>
+                <select asp-for="UserRoleId" asp-items="ViewBag.UserRoleId" class="form-select">
+                    <option value="">-- اختر الدور --</option>
+                </select>
+                <span asp-validation-for="UserRoleId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="ClubId" class="form-label">النادي (اختياري)</label>
+                <select asp-for="ClubId" asp-items="ViewBag.ClubId" class="form-select">
+                    <option value="">-- اختر النادي --</option>
+                </select>
+                <span asp-validation-for="ClubId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Password" class="form-label">كلمة المرور (اتركها فارغة إن لم ترغب بالتغيير)</label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="ConfirmPassword" class="form-label">تأكيد كلمة المرور</label>
+                <input asp-for="ConfirmPassword" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">تحديث</button>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

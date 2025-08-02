@@ -1,0 +1,50 @@
+﻿@model Club_App.Models.Club
+
+@if (Model.AnnualOperationalPlans.Any())
+{
+    foreach (var plan in Model.AnnualOperationalPlans)
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <strong>الخطة:</strong> @plan.AcademicYear |
+                <strong>تاريخ التقديم:</strong> @plan.DateSubmitted?.ToString("yyyy-MM-dd")
+            </div>
+
+            <div class="card-body">
+                @if (plan.Activities.Any())
+                {
+                    <div class="row">
+                        @foreach (var activity in plan.Activities)
+                        {
+                            <div class="col-md-6 mb-4">
+                                <div class="border rounded p-3 h-100 shadow-sm bg-white">
+                                    <h5 class="fw-bold mb-2">@activity.ActivityName</h5>
+
+                                    <p class="mb-1"><strong>الوصف:</strong> @activity.ActivityDescription</p>
+                                    <p class="mb-1"><strong>الفئة المستهدفة:</strong> @activity.TargetGroup</p>
+                                    <p class="mb-1"><strong>التاريخ:</strong> @activity.ActivityDate?.ToString("yyyy-MM-dd")</p>                                    <p class="mb-1"><strong>نوع النشاط:</strong> @activity.ActivityType</p>
+                                    <p class="mb-1"><strong>جهة التنفيذ:</strong> @activity.ExcutorOrigin</p>
+
+                                    @if (!string.IsNullOrEmpty(activity.ActivityImage))
+                                    {
+                                        <div class="mt-2">
+                                            <img src="@activity.ActivityImage" alt="صورة النشاط" class="img-fluid rounded" style="max-height: 150px;">
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">لا توجد أنشطة مرتبطة بهذه الخطة.</p>
+                }
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="alert alert-info">لا توجد خطط تشغيلية لهذا النادي حالياً.</div>
+}

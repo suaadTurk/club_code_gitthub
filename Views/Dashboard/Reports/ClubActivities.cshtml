@@ -1,0 +1,472 @@
+﻿@{
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = "تقرير أنشطة الأندية";
+}
+
+@section Styles {
+    <style>
+        .activity-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .activity-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+            }
+
+        @@media print {
+            body *
+
+        {
+            visibility: hidden;
+        }
+
+        #report-content, #report-content * {
+            visibility: visible;
+        }
+
+        #report-content {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .no-print, .card-header {
+            display: none !important;
+        }
+
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between bg-white p-4 align-items-center mb-4">
+        <button onclick="printReport()" class="btn btn-primary shadow-sm">
+            <i class="fas fa-print fa-sm"></i> طباعة التقرير
+        </button>
+        <a href="@Url.Action("Index", "Reports")" class="btn btn-danger shadow-sm">
+            <i class="fas fa-arrow-left fa-sm"></i> رجوع
+        </a>
+    </div>
+
+    <!-- Report Header with Club Info -->
+    <div class="d-flex justify-content-between bg-white p-4 align-items-center mb-4">
+        @if (Model.CurrentClub != null)
+        {
+            <div class="d-flex align-items-center">
+                <img src="@Model.CurrentClub.ImagePath" alt="@Model.CurrentClub.ClubName"
+                     class="rounded-circle me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800">@Model.CurrentClub.ClubName</h1>
+                    <p class="mb-0 text-muted">@Model.CurrentClub.ClubDescription</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <h1 class="h3 mb-0 text-gray-800">تقرير أنشطة جميع الأندية</h1>
+        }
+    </div>
+
+    <!-- Filters Card -->
+    <div class="card shadow mb-4 border-top-primary no-print">
+        <div class="card-header py-3 bg-primary">
+            <h6 class="m-0 font-weight-bold text-white">
+                <i class="fas fa-filter"></i> فلترة النتائج
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="club">النادي</label>
+                            <select class="form-control" id="club" name="club">
+                                <option value="">كل الأندية</option>
+                                @foreach (var club in Model.Clubs)
+                                {
+                                    <option value="@club.ClubID" selected="@(Model.SelectedClub == club.ClubID ? "selected" : null)">
+                                        @club.ClubName
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="plan">الخطة السنوية</label>
+                            <select class="form-control" id="plan" name="plan">
+                                <option value="">كل الخطط</option>
+                                @foreach (var plan in Model.Plans)
+                                {
+                                    <option value="@plan" selected="@(Model.SelectedPlan == plan ? "selected" : null)">
+                                        @plan
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="request_status">حالة الطلب</label>
+                            <select class="form-control" id="request_status" name="request_status">
+                                <option value="">الكل</option>
+                                <option value="approved" selected="@(Model.RequestStatus == "approved" ? "selected" : null)">مقبول</option>
+                                <option value="pending" selected="@(Model.RequestStatus == "pending" ? "selected" : null)">قيد المراجعة</option>
+                                <option value="rejected" selected="@(Model.RequestStatus == "rejected" ? "selected" : null)">مرفوض</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="execution_status">حالة التنفيذ</label>
+                            <select class="form-control" id="execution_status" name="execution_status">
+                                <option value="">الكل</option>
+                                <option value="completed" selected="@(Model.ExecutionStatus == "completed" ? "selected" : null)">مكتمل</option>
+                                <option value="in_progress" selected="@(Model.ExecutionStatus == "in_progress" ? "selected" : null)">قيد التنفيذ</option>
+                                <option value="not_started" selected="@(Model.ExecutionStatus == "not_started" ? "selected" : null)">لم يبدأ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="start_date">من تاريخ</label>
+                                    <input type="date" class="form-control" id="start_date" name="start_date" value="@Model.StartDate?.ToString("yyyy-MM-dd")">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="end_date">إلى تاريخ</label>
+                                    <input type="date" class="form-control" id="end_date" name="end_date" value="@Model.EndDate?.ToString("yyyy-MM-dd")">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-filter"></i> تطبيق الفلترة
+                    </button>
+                    <a href="@Url.Action("ClubActivities", "Reports")" class="btn btn-secondary px-4">
+                        <i class="fas fa-redo"></i> إعادة تعيين
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Activities Report -->
+    <div id="report-content">
+        @if (Model.Activities.Count > 0)
+        {
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-list"></i> الأنشطة (@Model.Activities.Count)
+                    </h6>
+                </div>
+            </div>
+
+            <div class="row">
+                @foreach (var activity in Model.Activities)
+                {
+                    <div class="col-md-6">
+                        <div class="card shadow mb-4 activity-card">
+                            <div class="card-header d-flex justify-content-between align-items-center bg-white py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">
+                                    @activity.ActivityName
+                                </h6>
+                                <div class="d-flex">
+                                    @{
+                                        var statusColors = new Dictionary<string, string>
+                                                        {
+                                                        { "approved", "success" },
+                                                        { "pending", "warning" },
+                                                        { "rejected", "danger" }
+                                                        };
+                                        var statusLabels = new Dictionary<string, string>
+                                                        {
+                                                        { "approved", "تم القبول" },
+                                                        { "pending", "قيد المراجعة" },
+                                                        { "rejected", "تم الرفض" }
+                                                        };
+                                    }
+                                    <span class="badge bg-@(statusColors.ContainsKey(activity.ActivityRequestStatus) ? statusColors[activity.ActivityRequestStatus] : "secondary") me-2">
+                                        @(statusLabels.ContainsKey(activity.ActivityRequestStatus) ? statusLabels[activity.ActivityRequestStatus] : activity.ActivityRequestStatus)
+                                    </span>
+
+                                    @if (activity.ExecutionStatus == "completed")
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i> تم التنفيذ
+                                        </span>
+                                    }
+                                    else if (activity.ExecutionStatus == "in_progress")
+                                    {
+                                        <span class="badge bg-primary">
+                                            <i class="fas fa-spinner me-1"></i> قيد التنفيذ
+                                        </span>
+                                    }
+                                    else if (activity.ExecutionStatus == "not_started")
+                                    {
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-clock me-1"></i> لم يبدأ
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <i class="fas fa-calendar-alt text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted">تاريخ النشاط</small>
+                                                <div class="fw-bold">@activity.ActivityDate.ToString("yyyy-MM-dd")</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <i class="fas fa-users text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted">الفئة المستهدفة</small>
+                                                <div class="fw-bold">@activity.TargetGroup</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <i class="fas fa-user-tie text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted">جهة التنفيذ</small>
+                                                <div class="fw-bold">@activity.ExecutorOrigin</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <h6 class="text-primary mb-2">
+                                        <i class="fas fa-align-left me-1"></i> وصف النشاط
+                                    </h6>
+                                    <p class="mb-0">@activity.ActivityDescription</p>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user-check text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted">عدد المستفيدين</small>
+                                                <div class="fw-bold">
+                                                    @(activity.PostInfo?.NumberOfAttendees ?? 0)
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-star text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted">التقييم</small>
+                                                <div class="fw-bold">
+                                                    @if (activity.Evaluations.Any())
+                                                    {
+                                                        var averageScore = (activity.Evaluations as IEnumerable<Evaluation>)
+                                                        .Where(e => e.EvaluationScore.HasValue)
+                                                        .Average(e => e.EvaluationScore.Value);
+
+                                                        @averageScore.ToString("0.0")
+                                            
+                                                        <text>/5</text>
+                                                    }
+                                                    else
+                                                    {
+                                                        <text>N/A</text>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-sticky-note text-primary me-2"></i>
+                                            <div>
+                                                <small class="text-muted">ملاحظات المراجعة</small>
+                                                <div class="fw-bold">@(activity.ReviewNote ?? "N/A")</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @if (activity.Achievements.Any())
+                                {
+                                    <div class="achievements-section mt-4">
+                                        <h6 class="text-primary mb-3">
+                                            <i class="fas fa-trophy me-1"></i> الإنجازات
+                                        </h6>
+                                        <div class="row">
+                                            @foreach (var achievement in activity.Achievements)
+                                            {
+                                                <div class="col-md-6 mb-3">
+                                                    <div class="card border-left-success h-100">
+                                                        <div class="card-body py-2">
+                                                            <div class="d-flex justify-content-between">
+                                                                <h6 class="text-success mb-1">
+                                                                    @achievement.Award
+                                                                </h6>
+                                                                <small class="text-muted">
+                                                                    @achievement.AchievementDate.ToString("yyyy-MM-dd")
+                                                                </small>
+                                                            </div>
+                                                            <div class="mb-1">
+                                                                <small class="text-muted">المحقق:</small>
+                                                                <span class="fw-bold">@achievement.AchievedBy</span>
+                                                            </div>
+                                                            @if (!string.IsNullOrEmpty(achievement.AchievementDescription))
+                                                            {
+                                                                <p class="mb-0 small">@achievement.AchievementDescription</p>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="card shadow">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">لا توجد أنشطة متاحة</h5>
+                    <p class="text-muted">لم يتم العثور على أنشطة تطابق معايير البحث المحددة</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function printReport() {
+            const printWindow = window.open('', '_blank');
+            const reportContent = document.getElementById('report-content').innerHTML;
+            const clubName = document.querySelector('.h3.mb-0')?.innerText || 'جميع الأندية';
+            const clubDesc = document.querySelector('.text-muted')?.innerText || '';
+            const today = new Date().toLocaleDateString('ar-EG');
+            const bootstrapCDN = '<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">';
+            const fontAwesomeCDN = '<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">';
+            const customStyles = `
+                <style>
+                    body {
+                        font-family: 'Segoe UI', Arial, sans-serif;
+                        direction: rtl;
+                        margin: 20px;
+                        color: #333;
+                    }
+                    .activity-card {
+                        page-break-inside: avoid;
+                        margin-bottom: 20px;
+                        border: 1px solid #e3e6f0;
+                        border-radius: 0.35rem;
+                        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+                    }
+                    .card-header {
+                        background-color: #fff;
+                        border-bottom: 1px solid #e3e6f0;
+                        padding: 1rem;
+                    }
+                    .card-body {
+                        padding: 1.25rem;
+                    }
+                    .text-primary {
+                        color: #4e73df !important;
+                    }
+                    .text-muted {
+                        color: #6c757d !important;
+                    }
+                    .fw-bold {
+                        font-weight: 700;
+                    }
+                    .badge {
+                        padding: 0.35em 0.65em;
+                        font-size: 0.75em;
+                        font-weight: 700;
+                        line-height: 1;
+                        text-align: center;
+                        white-space: nowrap;
+                        vertical-align: baseline;
+                        border-radius: 0.25rem;
+                    }
+                    .bg-success {
+                        background-color: #1cc88a !important;
+                    }
+                    .bg-primary {
+                        background-color: #4e73df !important;
+                    }
+                    .bg-secondary {
+                        background-color: #858796 !important;
+                    }
+                    .bg-warning {
+                        background-color: #f6c23e !important;
+                    }
+                    .bg-danger {
+                        background-color: #e74a3b !important;
+                    }
+                    .border-left-success {
+                        border-left: 0.25rem solid #1cc88a !important;
+                    }
+                    h1, h2, h3, h4, h5, h6 {
+                        font-weight: 700;
+                    }
+                    @@media print {
+                        .no-print {
+                            display: none !important;
+                        }
+                    }
+                </style>
+            `;
+            const headerHtml = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h2>تقرير الأنشطة</h2>
+                    <h4>${clubName}</h4>
+                    <p style="color: gray;">${clubDesc}</p>
+                    <p style="color: gray;">تاريخ التقرير: ${today}</p>
+                </div>
+            `;
+
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>تقرير الأنشطة</title>
+                    ${bootstrapCDN}
+                    ${fontAwesomeCDN}
+                    ${customStyles}
+                </head>
+                <body>
+                    ${headerHtml}
+                    ${reportContent}
+                </body>
+                </html>
+            `);
+
+            printWindow.document.close();
+            printWindow.focus();
+            printWindow.print();
+            // printWindow.close();
+        }
+    </script>
+}

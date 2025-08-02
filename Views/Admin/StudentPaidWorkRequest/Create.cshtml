@@ -1,0 +1,65 @@
+﻿@model Club_App.ViewModels.StudentPaidWorkRequestVMs.StudentPaidWorkRequestViewModel
+
+@{
+    ViewData["Title"] = "إضافة طلب";
+    Layout = "~/Views/Admin/_DashboardLayout.cshtml";
+
+}
+
+<div class="container bg-white p-4 mt-4">
+    <h4>إضافة طلب</h4>
+
+    <form asp-action="Create">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="StudentFname" class="control-label">اسم الطالب *</label>
+                <input asp-for="StudentFname" class="form-control" />
+                <span asp-validation-for="StudentFname" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="StudentLname" class="control-label">اللقب *</label>
+                <input asp-for="StudentLname" class="form-control" />
+                <span asp-validation-for="StudentLname" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="StudentId" class="control-label">الرقم الجامعي *</label>
+                <input asp-for="StudentId" class="form-control" />
+                <span asp-validation-for="StudentId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="WorkPayAmount" class="control-label">المبلغ *</label>
+                <input asp-for="WorkPayAmount" class="form-control" />
+                <span asp-validation-for="WorkPayAmount" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label asp-for="WorkDescription" class="control-label">الوصف *</label>
+                <textarea asp-for="WorkDescription" class="form-control"></textarea>
+                <span asp-validation-for="WorkDescription" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Status" class="control-label">الحالة *</label>
+                <select asp-for="Status" class="form-select">
+                    <option value="جديد">جديد</option>
+                    <option value="قيد المعالجة">قيد المعالجة</option>
+                    <option value="تمت الموافقة">تمت الموافقة</option>
+                    <option value="مرفوض">مرفوض</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">حفظ</button>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

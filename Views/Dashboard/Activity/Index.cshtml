@@ -1,0 +1,209 @@
+﻿@model Club_App.ViewModels.ActivityVMS.ActivityIndexViewModel
+
+@{
+    ViewData["Title"] = "قائمة الأنشطة";
+    Layout = "~/Views/Dashboard/Shared/_DashboardLayout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.4/dist/sweetalert2.min.css">
+
+<div class="container bg-white p-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-3">قائمة الأنشطة</h4>
+
+        @if (User.IsInRole("ClubSupervisor"))
+        {
+            <div class="d-flex justify-content-between flex-column">
+                <a asp-action="Create" class="btn btn-success mb-3">
+                    <i class="fas fa-plus"></i> إضافة نشاط جديد
+                </a>
+                <a asp-controller="Clubs" asp-action="Activities" asp-route-id="@(User.FindFirst("ClubId")?.Value ?? "44")" class="btn btn-primary btn-sm">
+                    <i class="fas fa-tasks"></i> عرض الانشطه مع الخطه التشغيليه
+                </a>
+            </div>
+        }
+        else
+        {
+            <a asp-action="Create" class="btn btn-success mb-3">
+                <i class="fas fa-plus"></i> إضافة نشاط جديد
+            </a>
+        }
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-dark"><i class="fas fa-filter me-2"></i> فلترة الأنشطة حسب الخطة أو النادي</h5>
+        </div>
+        <div class="card-body bg-light">
+            <form method="get" class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <label for="SelectedPlanId" class="form-label">الخطة التشغيلية</label>
+                    <select name="SelectedPlanId" id="SelectedPlanId" class="form-select" onchange="this.form.submit()">
+                        <option value="">كل الخطط</option>
+                        @foreach (var plan in Model.Plans)
+                        {
+                            <option value="@plan.PlanId" selected="@(Model.SelectedPlanId == plan.PlanId)">
+                                @plan.AcademicYear
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                @if (!User.IsInRole("ClubSupervisor"))
+                {
+                    <div class="col-md-4">
+                        <label for="SelectedClubId" class="form-label">النادي</label>
+                        <select name="SelectedClubId" id="SelectedClubId" class="form-select" onchange="this.form.submit()">
+                            <option value="">كل الأندية</option>
+                            @foreach (var club in Model.Clubs)
+                            {
+                                <option value="@club.ClubId" selected="@(Model.SelectedClubId == club.ClubId)">
+                                    @club.ClubName
+                                </option>
+                            }
+                        </select>
+                    </div>
+                }
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-secondary w-100 mt-4">
+                        <i class="fas fa-filter me-2"></i> تطبيق
+                    </button>
+                </div>
+
+                @if (Model.SelectedPlanId.HasValue || Model.SelectedClubId.HasValue)
+                {
+                    <div class="col-md-2">
+                        <a asp-action="Index" class="btn btn-sm btn-light">
+                            <i class="fas fa-times"></i> إعادة تعيين الفلاتر
+                        </a>
+                    </div>
+                }
+            </form>
+        </div>
+    </div>
+
+    <table class="table table-bordered text-center">
+        <thead class="table-light">
+            <tr>
+                <th>النشاط</th>
+                <th>النادي</th>
+                <th>النوع</th>
+                <th>التاريخ</th>
+                <th>الخطة التشغيلية</th>
+                <th>حالة التنفيذ</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Activities.Any())
+            {
+                foreach (var activity in Model.Activities)
+                {
+                    <tr>
+                        <td>@activity.ActivityName</td>
+                        <td>@activity.Plan?.Club?.ClubName</td>
+                        <td>@activity.ActivityType</td>
+                        <td>@activity.ActivityDate?.ToString("yyyy-MM-dd")</td>
+                        <td>@(activity.Plan?.AcademicYear?.Split("??").FirstOrDefault()?.Trim() ?? "غير محددة")</td>
+                        <td>
+                            @switch (activity.ExcutionStatus)
+                            {
+                                case "not_started":
+                                    <span class="badge bg-danger text-white">لم يبدأ</span>
+                                    break;
+                                case "in_progress":
+                                    <span class="badge bg-secondary text-white">جاري التنفيذ</span>
+                                    break;
+                                case "completed":
+                                    <span class="badge bg-success text-white">مكتمل</span>
+                                    break;
+                                default:
+                                    <span>غير محددة</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            @if (User.IsInRole("DeputyDean") || User.IsInRole("HeadOfStudentServices"))
+                            {
+                                @if (activity.ActivityRequestStatus == "pending")
+                                {
+                                    <button class="btn btn-sm btn-secondary" data-bs-toggle="modal"
+                                            data-bs-target="#reviewModal@(activity.ActivityId)">
+                                        <i class="fas fa-eye"></i> مراجعة
+                                    </button>
+                                }
+                                @if (activity.ExcutionStatus == "completed")
+                                {
+                                    <button class="btn btn-sm btn-warning text-white" data-bs-toggle="modal"
+                                            data-bs-target="#evaluationModal@(activity.ActivityId)">
+                                        <i class="fas fa-star"></i> تقييم
+                                    </button>
+                                }
+                            }
+                            else if (User.IsInRole("ClubSupervisor") || User.IsInRole("admin"))
+                            {
+                                @if (activity.ExcutionStatus != "completed")
+                                {
+                                    <a asp-action="Edit" asp-route-id="@activity.ActivityId" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-edit"></i> تعديل
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@activity.ActivityId" method="post" style="display:inline-block;">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm btn-danger delete-btn">
+                                            <i class="fas fa-trash"></i> حذف
+                                        </button>
+                                    </form>
+                                }
+                                @if (activity.ExcutionStatus == "completed")
+                                {
+                                    <button class="btn btn-sm btn-info text-white" data-bs-toggle="modal"
+                                            data-bs-target="#postInfoModal@(activity.ActivityId)">
+                                        <i class="fas fa-file-alt"></i> توثيق النشاط
+                                    </button>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7">لا توجد أنشطة حالياً.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="~/Views/Dashboard/Activity/_Modals.cshtml" model="Model.CompletedActivities" />
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.4/dist/sweetalert2.all.min.js"></script>
+
+    <script>
+        // SweetAlert for delete confirmation
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const form = this.closest('form');
+
+                Swal.fire({
+                    title: 'هل أنت متأكد؟',
+                    text: "لن تتمكن من استعادة هذا النشاط بعد الحذف!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'نعم، احذفه!',
+                    cancelButtonText: 'إلغاء'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

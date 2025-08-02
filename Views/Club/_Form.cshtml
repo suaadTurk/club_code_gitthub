@@ -1,0 +1,46 @@
+﻿@model Club_App.ViewModels.ClubVMs.ClubViewModel
+<div class="mb-3">
+    <label asp-for="ClubName" class="form-label">اسم النادي</label>
+    <input asp-for="ClubName" class="form-control" />
+    <span asp-validation-for="ClubName" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ClubDescription" class="form-label">وصف النادي</label>
+    <textarea asp-for="ClubDescription" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="ClubDescription" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ClubType" class="form-label">نوع النادي</label>
+    @if (Model.ClubTypes != null)
+    {
+        <select asp-for="ClubType" asp-items="Model.ClubTypes" class="form-select">
+            <option value="">اختر النوع</option>
+        </select>
+    }
+    else
+    {
+        <select asp-for="ClubType" class="form-select">
+            <option value="">اختر النوع</option>
+            <option value="Academic">أكاديمي</option>
+            <option value="Sports">رياضي</option>
+            <option value="Cultural">ثقافي</option>
+            <option value="Other">أخرى</option>
+        </select>
+    }
+    <span asp-validation-for="ClubType" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ClubImageFile" class="form-label">صورة النادي</label>
+    <input asp-for="ClubImageFile" type="file" class="form-control" accept="image/*" />
+    @if (!string.IsNullOrEmpty(Model.ClubImage))
+    {
+        <div class="mt-2">
+            <img src="@Model.ClubImage" alt="صورة النادي" class="img-thumbnail" style="max-height: 100px;" />
+            <input type="hidden" asp-for="ClubImage" />
+        </div>
+    }
+    <small class="form-text text-muted">اختياري - يمكنك ترك هذا الحقل فارغاً</small>
+</div>

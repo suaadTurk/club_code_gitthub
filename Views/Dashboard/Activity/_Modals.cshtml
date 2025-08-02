@@ -1,0 +1,109 @@
+﻿@using Club_App.ViewModels.ActivityVMS
+@model List<Club_App.Models.Activity>
+
+@foreach (var activity in Model)
+{
+    <!-- Evaluation Modal -->
+    <div class="modal fade" id="evaluationModal@(activity.ActivityId)" tabindex="-1" aria-labelledby="evaluationLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <form asp-action="SaveEvaluation" asp-route-id="@activity.ActivityId" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ActivityId" value="@activity.ActivityId" />
+                @{
+                    var activityItem = ActivityTypes.GetActivityType(activity.ActivityType);
+                    var degrees = activityItem?.Degrees ?? new List<decimal>();
+                    var classes = activityItem?.Classes ?? new List<string>();
+                }
+
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">تقييم النشاط: @activity.ActivityName [@activity.ActivityType]</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">تاريخ التقييم</label>
+                            <input type="date" name="EvaluationDate" class="form-control"
+                                   min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                   value="@(activity.Evaluations.FirstOrDefault()?.EvaluationDate?.ToString("yyyy-MM-dd") ?? DateTime.Today.ToString("yyyy-MM-dd"))" />
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">درجة التقييم</label>
+                            <select name="EvaluationScore" class="form-select">
+                                <option value="">اختر درجة التقييم</option>
+                                @for (int i = 0; i < degrees.Count; i++)
+                                {
+                                    var isSelected = activity.Evaluations.FirstOrDefault()?.EvaluationScore == degrees[i];
+                                    <option value="@degrees[i]" class="@classes[i]" selected="@isSelected">
+                                        @degrees[i] درجة - الفئة @classes[i]
+                                    </option>
+                                }
+                            </select>
+                            <span class="text-danger" data-valmsg-for="EvaluationScore"></span>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">مستوى التقييم (الفئة)</label>
+                            <select name="EvaluationLevel" class="form-select">
+                                <option value="">اختر مستوى التقييم</option>
+                                @foreach (var level in classes)
+                                {
+                                    var isSelected = activity.Evaluations.FirstOrDefault()?.EvaluationLevel == level;
+                                    <option value="@level" selected="@isSelected">
+                                        الفئة @level
+                                    </option>
+                                }
+                            </select>
+                            <span class="text-danger" data-valmsg-for="EvaluationLevel"></span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">حفظ</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Post Info Modal -->
+    <div class="modal fade" id="postInfoModal@(activity.ActivityId)" tabindex="-1" aria-labelledby="postInfoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <form asp-action="SavePostInfo" asp-route-id="@activity.ActivityId" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ActivityId" value="@activity.ActivityId" />
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">معلومات ما بعد النشاط</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إلغاء"></button>
+                    </div>
+                    <div class="modal-body row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">الوصف بعد التنفيذ</label>
+                            <textarea name="PostActDescription" class="form-control">@activity.PostActivityInfos.FirstOrDefault()?.PostActDescription</textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">عدد الحضور</label>
+                            <input type="number" name="NumberOfAttendees" class="form-control" min="0"
+                                   value="@activity.PostActivityInfos.FirstOrDefault()?.NumberOfAttendees" />
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">صور أو ملفات مخرجات</label>
+                            <input type="file" name="PostActImages" class="form-control" accept="image/*" />
+                            @if (activity.PostActivityInfos.FirstOrDefault()?.PostActImages != null)
+                            {
+                                <div class="mt-2">
+                                    <img src="@activity.PostActivityInfos.FirstOrDefault()?.PostActImages"
+                                         height="120px" width="120px" class="img-thumbnail" alt="صورة النشاط" />
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">حفظ</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+}
